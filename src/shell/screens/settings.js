@@ -1,12 +1,12 @@
 // Settings (teams AC, RT, ID): language, goal, calm mode, sound, calendar reminder,
 // "My data" (download / delete), progress reset and — behind a flag — the account prototype.
 import { app } from '../ctx.js';
-import { $, esc } from '../../shared/util.js';
+import { $, esc, dayKey } from '../../shared/util.js';
 import { t, C } from '../../shared/i18n.js';
-import { seg, download, toast, armed } from '../ui.js';
+import { seg, download, toast, armed, copyText } from '../ui.js';
 import { LANG_OPTS, goalOpts } from './onboarding.js';
 import { exportJson, wipeAll, fresh, setPref } from '../state.js';
-import { makeIcs } from '../calendar.js';
+import { makeIcs, googleCalendarUrl } from '../calendar.js';
 import { flag } from '../flags.js';
 import { track } from '../analytics.js';
 import { requestCode, verifyCode, syncNow, logout, deleteAccount } from '../account/online.js';
@@ -39,10 +39,10 @@ export function renderSet() {
   <div class="srow rem"><h3>${esc(t('remTitle'))}</h3><p class="sub">${esc(t('remSub'))}</p>
     <fieldset class="days"><legend class="sub">${esc(t('remDays'))}</legend>${wdn.map((d, i) => `<label class="chip"><input type="checkbox" name="remDay" value="${i}" ${rem.days.includes(i) ? 'checked' : ''}><span>${esc(d)}</span></label>`).join('')}</fieldset>
     <label class="time"><span class="sub">${esc(t('remTime'))}</span><input type="time" id="remTime" value="${esc(rem.time)}" required></label>
-    <button class="big" id="remAdd">${esc(t('remAdd'))}</button><p class="sub" id="remMsg" aria-live="polite"></p></div>
+    <button class="big" id="remAdd">${esc(t('remAdd'))}</button><p class="sub" id="remMsg" aria-live="polite"></p><p class="remalt" id="remAlt" hidden></p></div>
   ${accountBlock()}
   <div class="srow"><h3>${esc(t('dataTitle'))}</h3><p class="sub">${esc(t('dataSub'))}</p><p class="sub">${esc(t('dataNote'))}</p>
-    <div class="rbtns left"><button class="ghost" id="exportBtn">${esc(t('exportBtn'))}</button><button class="ghost danger" id="resetBtn">${esc(t('resetAll'))}</button><button class="ghost danger" id="wipeBtn">${esc(t('deleteAll'))}</button></div>
+    <div class="rbtns left"><button class="ghost" id="exportBtn">${esc(t('exportBtn'))}</button><button class="ghost" id="copyDataBtn">${esc(t('copyData'))}</button><button class="ghost danger" id="resetBtn">${esc(t('resetAll'))}</button><button class="ghost danger" id="wipeBtn">${esc(t('deleteAll'))}</button></div>
     <p class="sub" id="resetMsg" aria-live="polite"></p></div>
   <p class="sub">${esc(t('versionLbl', { v: app.version }))}</p>`;
 }
@@ -63,13 +63,18 @@ export function initSettings() {
     if (e.target.closest('#remAdd')) {
       const { days, time } = saveRemind();
       if (!days.length) { $('#remMsg').textContent = t('remNoDays'); return; }
-      const ics = makeIcs({ days, time, title: t('remEvent'), text: t('remEventText'), url: /^https?:/.test(location.protocol) ? location.origin + location.pathname : '' });
-      download('zerde.ics', ics, 'text/calendar;charset=utf-8');
-      $('#remMsg').textContent = t('remDone');
+      const ev = { days, time, title: t('remEvent'), text: t('remEventText'), url: /^https?:/.test(location.protocol) ? location.origin + location.pathname : '' };
+      download('zerde.ics', makeIcs(ev), 'text/calendar;charset=utf-8').then(r => { if (r !== 'declined') $('#remMsg').textContent = t('remDone'); });
+      // downloads are blocked in some embedded viewers: always offer the calendar link as well (a plain link opens outside)
+      const alt = $('#remAlt'); alt.hidden = false;
+      alt.innerHTML = `<span class="sub">${esc(t('remHint'))}</span> <a href="${esc(googleCalendarUrl(ev))}" target="_blank" rel="noopener">${esc(t('remGoogle'))}</a>`;
       track('reminder_set', { days: days.length, time });
     } else if (e.target.closest('#exportBtn')) {
-      download(`zerde-${new Date().toISOString().slice(0, 10)}.json`, exportJson(S, { version: app.version }), 'application/json');
+      download(`zerde-${dayKey()}.json`, exportJson(S, { version: app.version }), 'application/json');
       track('data_export', {});
+    } else if (e.target.closest('#copyDataBtn')) {
+      copyText(exportJson(S, { version: app.version })).then(ok => { $('#resetMsg').textContent = ok ? t('copiedData') : t('copied') + '?'; });
+      track('data_copy', {});
     } else if (e.target.closest('#resetBtn')) {
       armed(e.target.closest('#resetBtn'), t('resetSure'), () => {
         const keep = { prefs: S.prefs, onb: S.onb, device: S.device, account: S.account };

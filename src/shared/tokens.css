@@ -12,3 +12,6 @@
 /* --c — colour of the current skill (set per screen), --ci — its dark variant for backgrounds under white text */
 *{--ci:color-mix(in srgb,var(--c,var(--acc)) 75%,#000)}
 @supports not (color:color-mix(in srgb,red 50%,blue)){*{--ci:var(--c,var(--acc))}}
+/* The host page may force a theme on the root element: data-theme="light" | "dark" overrides the system preference */
+:root[data-theme=light]{color-scheme:light;--bg:#ffffff;--card:#f2f1fa;--line:#e2e0f0;--ink:#16172e;--mute:#5b5d7a;--ok:#0e7d4b;--bad:#d92b36;--math:#e3710b}
+:root[data-theme=dark]{color-scheme:dark;--bg:#12132a;--card:#1e2042;--line:#2d3058;--ink:#f1f0ff;--mute:#a9abd0;--ok:#3ad28a;--bad:#ff6b72;--math:#f07c12}

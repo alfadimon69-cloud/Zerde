@@ -8,7 +8,7 @@
 Нужен только Node.js 20+ (никаких `npm install` — у проекта нет зависимостей).
 
 ```bash
-npm test          # сборка + статические проверки + 88 юнит-тестов (~5 с)
+npm test          # сборка + статические проверки + 89 юнит-тестов (~5 с)
 npm run build     # dist/zerde.html, dist/site/ (PWA), dist/sandbox.html, dist/components.html
 npm run dev       # http://localhost:5173 — исходники как ES-модули, без сборки
 ```

@@ -30,3 +30,13 @@ test('длинные строки складываются по 75 байт и �
   assert.equal(folded.split('\r\n').map((l, i) => (i ? l.slice(1) : l)).join(''), long);
   assert.equal(icsText('a,b;c\\d\ne'), 'a\\,b\\;c\\\\d\\ne');
 });
+
+test('ссылка Google Календаря — тот же повтор и время', async () => {
+  const { googleCalendarUrl } = await import('../../src/shell/calendar.js');
+  const u = new URL(googleCalendarUrl({ days: [3, 0], time: '19:30', title: 'Зерде', text: '5–10 минут', now }));
+  assert.equal(u.hostname, 'calendar.google.com');
+  assert.equal(u.searchParams.get('action'), 'TEMPLATE');
+  assert.equal(u.searchParams.get('recur'), 'RRULE:FREQ=WEEKLY;BYDAY=MO,TH');
+  assert.equal(u.searchParams.get('dates'), '20261224T193000/20261224T194000');
+  assert.equal(u.searchParams.get('text'), 'Зерде');
+});

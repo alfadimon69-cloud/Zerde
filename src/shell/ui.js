@@ -16,11 +16,28 @@ export function toast(text, kind = '') {
   setTimeout(() => el.remove(), 3700);
 }
 
-// Download text as a file (works from file:// and from the artifact)
-export function download(name, text, type = 'text/plain') {
+// Inside the Claude artifact viewer pages cannot download directly: the host's "downloads" capability saves the file
+// after the viewer confirms. Elsewhere (file://, hosted site) a plain download link is used.
+let hostDownloads = null;
+export function initHostDownloads() {
+  try {
+    if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(ns => { hostDownloads = ns; }, () => {});
+  } catch (e) { /* not inside the host */ }
+}
+
+// Save text as a file. Resolves to 'saved' | 'started' | 'declined' | 'unavailable'.
+export async function download(name, text, type = 'text/plain') {
+  if (hostDownloads) {
+    try { await hostDownloads.save({ filename: name, data: text }); return 'saved'; } catch (e) {
+      const code = e && e.code;
+      if (code === 'declined' || code === 'rate_limited') return 'declined';
+      return 'unavailable'; // the host cannot save here; callers show their fallback
+    }
+  }
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = h('a'); a.href = url; a.download = name; document.body.append(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+  return 'started';
 }
 
 export async function copyText(text) {

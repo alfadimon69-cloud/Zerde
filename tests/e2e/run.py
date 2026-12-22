@@ -262,6 +262,8 @@ def test_reminder_ics(x):
     assert d.value.suggested_filename == 'zerde.ics'
     assert 'RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR' in ics and 'T081500' in ics and 'Зерде' in ics, ics
     assert pg.evaluate('__z.S.prefs.remind') == {'days': [0, 2, 4], 'time': '08:15'}
+    href = pg.get_attribute('#remAlt a', 'href')
+    assert 'calendar.google.com' in href and 'BYDAY%3DMO%2CWE%2CFR' in href, href
     return 'Пн/Ср/Пт 08:15'
 
 def test_data_export_wipe(x):

@@ -24,19 +24,34 @@ export function fold(line) {
 const stamp = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
 const local = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
 
-// days — weekday indexes (0 = Monday), time — 'HH:MM'
-export function makeIcs({ days, time = '19:00', title, text, url = '', now = new Date(), uid }) {
-  if (!days || !days.length) throw new Error('нужен хотя бы один день');
+// First occurrence — the nearest selected weekday starting today (today only if the time is still ahead)
+export function firstOccurrence(days, time, now = new Date()) {
   const [hh, mm] = time.split(':').map(Number);
   const sorted = [...new Set(days)].sort((a, b) => a - b);
-  // first occurrence — the nearest selected day starting today
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);
   for (let i = 0; i < 8; i++) {
     const wd = (start.getDay() + 6) % 7;
     if (sorted.includes(wd) && (i > 0 || start > now)) break;
     start.setDate(start.getDate() + 1);
   }
-  const end = new Date(start.getTime() + 10 * 60000);
+  return { sorted, start, end: new Date(start.getTime() + 10 * 60000) };
+}
+
+// Same reminder as a Google Calendar link: works where file downloads are blocked (e.g. inside an embedded viewer)
+export function googleCalendarUrl({ days, time = '19:00', title, text, url = '', now = new Date() }) {
+  if (!days || !days.length) throw new Error('нужен хотя бы один день');
+  const { sorted, start, end } = firstOccurrence(days, time, now);
+  const q = new URLSearchParams({
+    action: 'TEMPLATE', text: title, details: text + (url ? '\n' + url : ''),
+    dates: `${local(start)}/${local(end)}`, recur: `RRULE:FREQ=WEEKLY;BYDAY=${sorted.map(i => BYDAY[i]).join(',')}`,
+  });
+  return 'https://calendar.google.com/calendar/render?' + q.toString();
+}
+
+// days — weekday indexes (0 = Monday), time — 'HH:MM'
+export function makeIcs({ days, time = '19:00', title, text, url = '', now = new Date(), uid }) {
+  if (!days || !days.length) throw new Error('нужен хотя бы один день');
+  const { sorted, start, end } = firstOccurrence(days, time, now);
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Zerde//Reminder//RU', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'BEGIN:VEVENT',

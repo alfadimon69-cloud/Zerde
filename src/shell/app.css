@@ -251,6 +251,8 @@ details.exact[open]{display:grid;gap:12px}
 .time input{height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:800;padding:0 12px}
 .rem .big,.acc .big{background:var(--ink);color:var(--bg);justify-self:start}
 .acc .dform input{text-transform:none;letter-spacing:0;font-family:Manrope,sans-serif}
+/* calendar link fallback */
+.remalt{margin:0;display:grid;gap:6px}.remalt a{font-weight:800;color:var(--log-ink);min-height:44px;display:inline-flex;align-items:center}
 /* duel leaderboard (SO-2) */
 .board{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:8px;text-align:left}
 .board h3{font-size:16px}

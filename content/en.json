@@ -259,7 +259,11 @@
   "streakHome": "{n}-week streak",
   "tierHome": "tier {n}",
   "catalog": "All games by area",
-  "lessonPass": "You need {p}% to pass"
+  "lessonPass": "You need {p}% to pass",
+  "remGoogle": "Add to Google Calendar",
+  "remHint": "If the file didn’t download (for example, the app is open inside another site), add the reminder with the link.",
+  "copyData": "Copy my data",
+  "copiedData": "Data copied — save it in a note or an email to yourself."
  },
  "cats": {
   "mem": "Memory",

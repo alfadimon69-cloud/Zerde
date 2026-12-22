@@ -21,6 +21,7 @@ import { openPre } from './screens/pre.js';
 import { renderResult } from './screens/results.js';
 import { renderStats } from './screens/stats.js';
 import { renderSet, initSettings } from './screens/settings.js';
+import { initHostDownloads } from './ui.js';
 import { renderSci } from './screens/science.js';
 import { openLesson } from './screens/lesson.js';
 import { COURSES } from '../courses/index.js';
@@ -131,6 +132,7 @@ initEngine(
   { finish: onFinish, round: e => track('round_result', { game_id: e.id, level: e.lv, ok: e.ok, ms: e.ms }), calm: () => !!app.S.prefs.calm, levelLabel: (id, lv) => { const i = tierOf(id, lv); return t('tierLabel', { n: i + 1, name: tierName(i) }); } },
 );
 initSettings();
+initHostDownloads();
 
 // ── events ──────────────────────────────────────────────────────────
 document.addEventListener('click', e => {
@@ -180,6 +182,15 @@ window.__z = {
   setLang: l => changeLang(l), weekNow: () => weekNow(app.S), xp: () => xpTotal(app.S), trio: () => todayTrio(),
   makeDuel: id => makeDuel(id, lvOf(app.S, id) || 1),
 };
+
+// After a republish the host reloads the page: come back to the same screen (games restart from their screen)
+try {
+  const hot = window.claude && window.claude.hot;
+  if (hot) {
+    hot.snapshot(() => ({ view: view === 'play' ? 'home' : view, preId: app.preId || null }));
+    hot.ready(d => { if (d && d.view === 'pre' && d.preId && G[d.preId]) app.openPre(d.preId); else if (d && views[d.view] && d.view !== 'play') show(d.view); });
+  }
+} catch (e) { /* not inside the host */ }
 
 track('app_open', { from: loaded.from, lang: curLang(), standalone: !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) });
 applyLang();
