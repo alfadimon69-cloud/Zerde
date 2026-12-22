@@ -1,0 +1,5 @@
+dist/
+tests/e2e/out/
+node_modules/
+.DS_Store
+src/content/strings.js

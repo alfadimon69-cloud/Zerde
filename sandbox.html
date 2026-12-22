@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Зерде — песочница игр</title>
+<meta name="zerde-build" content="__BUILD__">
+<link rel="stylesheet" href="src/shared/tokens.css">
+<link rel="stylesheet" href="src/shared/components.css">
+<link rel="stylesheet" href="src/games/games.css">
+<link rel="stylesheet" href="src/shell/app.css">
+<style>
+.sbx{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);gap:20px;padding:16px max(3vw,12px);align-items:start}
+.sbx form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:12px max(3vw,12px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3}
+.sbx form label,.sbxbar label{display:grid;gap:4px;font-size:13px;font-weight:800;color:var(--mute)}
+.sbxbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:12px max(3vw,12px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3}
+.sbxbar select,.sbxbar input{height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;padding:0 10px}
+.sbxbar input[type=number]{width:80px}
+.sbxbar .tog{align-items:center}
+.sbxbar .big{height:44px;background:var(--ink);color:var(--bg)}
+#log{background:var(--card);border-radius:18px;padding:12px;font:12px/1.5 ui-monospace,Menlo,monospace;max-height:80vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+#play{max-width:none;padding:0}
+.sbxinfo{font-size:13px;color:var(--mute);margin:0 0 8px}
+@media(max-width:760px){.sbx{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="sbxbar" id="bar"></div>
+<div class="sbx">
+  <section id="play">
+    <p class="sbxinfo" id="sbxInfo"></p>
+    <div class="phead">
+      <div class="ptitle"><b id="pName"></b><span id="pInfo"></span></div>
+      <button class="lvl" id="pLv" disabled></button>
+    </div>
+    <div class="pbar"><i id="pBar"></i></div>
+    <p class="prule" id="pRule"></p>
+    <p class="pmsg" id="pMsg" aria-live="polite"></p>
+    <div class="stage" id="stage"></div>
+    <div class="res" id="res" hidden></div>
+  </section>
+  <pre id="log" aria-label="Журнал событий"></pre>
+</div>
+<div class="toasts" id="toasts"></div>
+<script type="module" src="src/sandbox/sandbox.js"></script>
+</body>
+</html>

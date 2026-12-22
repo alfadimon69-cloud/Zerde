@@ -1,0 +1,30 @@
+# QA-1 / PL-7: tests on every pull request and push; a red check blocks merging (enable branch protection on main).
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build, static checks, unit tests
+        run: npm test
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Install Playwright with Chromium
+        run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: End-to-end tests
+        env: { CHROME: '' }
+        run: python3 tests/e2e/run.py
+      - name: Preview build and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ github.sha }}
+          path: |
+            dist/
+            tests/e2e/out/

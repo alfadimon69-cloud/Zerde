@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Зерде — витрина компонентов</title>
+<meta name="zerde-build" content="__BUILD__">
+<link rel="stylesheet" href="../src/shared/tokens.css">
+<link rel="stylesheet" href="../src/shared/components.css">
+<link rel="stylesheet" href="../src/games/games.css">
+<link rel="stylesheet" href="../src/shell/app.css">
+<style>
+/* Showcase layout only (team DS, task DS-4). Components themselves live in src/shared/components.css and src/shell/app.css. */
+.show{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 60px;display:grid;gap:32px}
+.show>section{display:grid;gap:12px}
+.show h2{font-size:22px}
+.show .note{color:var(--mute);font-size:14px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sw2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sw2 div{border-radius:14px;padding:12px;font:12px/1.4 ui-monospace,Menlo,monospace;min-height:72px;display:grid;align-content:end}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--card);padding:1px 6px;border-radius:6px}
+.demo-toast{position:static;transform:none;width:auto}
+</style>
+</head>
+<body>
+<main class="show">
+  <header><h1>Витрина компонентов «Зерде»</h1><p class="note">Все цвета — токены из <code>src/shared/tokens.css</code>. Белый текст ставится только на «чернильные» варианты (<code>--*-ink</code>, <code>--ci</code>), контраст проверяет <code>node tools/check.mjs --contrast</code>. Переключите тему системы — страница перестроится.</p></header>
+
+  <section><h2>Цвета</h2>
+    <div class="sw2">
+      <div style="background:var(--bg);border:1px solid var(--line)">--bg</div><div style="background:var(--card)">--card</div>
+      <div style="background:var(--ink);color:var(--bg)">--ink</div><div style="background:var(--mute);color:var(--bg)">--mute</div>
+      <div style="background:var(--acc)">--acc (фон без текста)</div><div style="background:var(--acc-ink);color:#fff">--acc-ink</div>
+      <div style="background:var(--mem-ink);color:#fff">--mem-ink · Память</div><div style="background:var(--math-ink);color:#fff">--math-ink · Счёт</div>
+      <div style="background:var(--att-ink);color:#fff">--att-ink · Внимание</div><div style="background:var(--log-ink);color:#fff">--log-ink · Логика</div>
+      <div style="background:var(--spd-ink);color:#fff">--spd-ink · Скорость</div><div style="background:var(--wrd-ink);color:#fff">--wrd-ink · Слова</div>
+      <div style="background:var(--ok-ink);color:#fff">--ok-ink</div><div style="background:var(--bad-ink);color:#fff">--bad-ink</div>
+    </div>
+  </section>
+
+  <section><h2>Кнопки</h2>
+    <div class="row" style="--c:var(--mem)"><button class="big" style="background:var(--ci);color:#fff">Главная (цвет навыка)</button><button class="big">Тёмная</button><button class="ghost">Вторичная</button><button class="ghost danger">Опасная</button><button class="big" disabled style="opacity:.4">Недоступна</button></div>
+    <p class="note">Высота 56 px (главная) и 44 px (вторичная). Одна главная кнопка на экран.</p>
+  </section>
+
+  <section><h2>Переключатели и флажки</h2>
+    <div class="seg" role="group"><button aria-pressed="true">Русский</button><button aria-pressed="false">Қазақша</button><button aria-pressed="false">English</button></div>
+    <label class="tog"><input type="checkbox" checked><span><b>Спокойный режим</b><small>Больше времени на показ и ответ, крупнее текст</small></span></label>
+    <fieldset class="days"><label class="chip"><input type="checkbox" checked><span>Пн</span></label><label class="chip"><input type="checkbox"><span>Вт</span></label><label class="chip"><input type="checkbox" checked><span>Ср</span></label></fieldset>
+  </section>
+
+  <section><h2>Ступени</h2>
+    <div class="lvpick" style="--c:var(--math)">
+      <div class="tiers" role="radiogroup"><button class="tierchip" role="radio" aria-checked="false"><b>1</b><span>Знакомство</span></button><button class="tierchip" role="radio" aria-checked="false"><b>2</b><span>Разминка</span></button><button class="tierchip" role="radio" aria-checked="true"><b>3</b><span>Основа</span></button><button class="tierchip" role="radio" aria-checked="false"><b>4</b><span>Уверенно</span></button><button class="tierchip" role="radio" aria-checked="false"><b>5</b><span>Сложно</span></button><button class="tierchip" role="radio" aria-checked="false"><b>6</b><span>Эксперт</span></button><button class="tierchip" role="radio" aria-checked="false"><b>7</b><span>Мастер</span></button></div>
+      <div class="tierinfo"><p class="sub">Ступень 3 · Основа · Уровни 6–8 из 24</p><p id="tierText">4–5 действий, шаги до 19, +, −, × и ÷</p></div>
+    </div>
+    <div class="row"><span class="pips" style="--c:var(--mem)"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span><span class="note">Бейдж ступени из 7 делений</span></div>
+  </section>
+
+  <section><h2>Карточки</h2>
+    <div class="gl" style="max-width:760px">
+      <button class="gc" style="--c:var(--mem)"><b>Числовой ряд <i class="new">новое</i></b><span>Запомните число и введите его.</span><em>Ступень 2 · Разминка</em><div class="lvbar"><i style="width:25%"></i><b style="left:12.5%"></b><b style="left:29%"></b><b style="left:41.7%"></b><b style="left:58.3%"></b><b style="left:75%"></b><b style="left:87.5%"></b></div><small class="lvtxt">ур. 6 из 24</small></button>
+      <a class="tsrow" href="#" style="--c:var(--log)"><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="18" height="18" rx="4"/><rect x="26" y="4" width="18" height="18" rx="4" opacity=".3"/><rect x="4" y="26" width="18" height="18" rx="4" opacity=".3"/></svg><span><b>Логика</b><small>Ступень 3 · Основа</small></span><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span></a>
+    </div>
+    <ul class="badges" style="max-width:560px"><li class="badge got"><i>★</i><b>Первый шаг</b><small>Сыграть первую игру</small></li><li class="badge"><i>☆</i><b>Четыре недели</b><small>Серия из 4 недель подряд</small></li></ul>
+  </section>
+
+  <section><h2>Результат: «что выросло»</h2>
+    <div class="vs" style="max-width:520px"><p class="sub">По сравнению с прошлым разом</p><ul><li class="up"><span>точность</span><b>+12%</b><small>63% → 75%</small></li><li class="same"><span>уровень</span><b>=</b><small>6 → 6</small></li><li class="up"><span>сек на ответ</span><b>−0,4</b><small>2,1 → 1,7</small></li></ul></div>
+  </section>
+
+  <section><h2>Уведомление</h2>
+    <div class="toast toast--badge demo-toast">Новый значок: Первый шаг</div>
+  </section>
+</main>
+</body>
+</html>

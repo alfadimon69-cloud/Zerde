@@ -1,0 +1,691 @@
+{
+ "ui": {
+  "tagline": "memory & mental maths trainer",
+  "games": "Games",
+  "progress": "Progress",
+  "science": "Science",
+  "xpShort": "XP",
+  "dailyTitle": "Today’s workout",
+  "dailyNote": "3 games · about 6 minutes",
+  "start": "Start",
+  "again": "Play again",
+  "menu": "All games",
+  "puzzleTitle": "Daily puzzle",
+  "puzzleSub": "6×6 mini sudoku — the same for everyone",
+  "solve": "Solve",
+  "solved": "Solved in {t}",
+  "copy": "Copy",
+  "copied": "Copied",
+  "allGames": "All games",
+  "level": "lv.",
+  "round": "round {i} of {n}",
+  "timeLeft": "{s} s left",
+  "score": "score",
+  "remember": "Memorize",
+  "repeat": "Repeat",
+  "correct": "Correct",
+  "wrong": "Wrong",
+  "answer": "Answer: {a}",
+  "erase": "Erase",
+  "undo": "Undo",
+  "reset": "Restart",
+  "giveUp": "Give up",
+  "skip": "Skip",
+  "match": "Match",
+  "accuracy": "accuracy",
+  "levelCh": "level",
+  "best": "New record!",
+  "great": "Great!",
+  "good": "Good",
+  "grow": "Room to grow",
+  "reverse": "Type it backwards",
+  "typeIt": "Type the number",
+  "findPairs": "Find the pairs",
+  "misses": "Misses: {n}",
+  "whatChanged": "What changed?",
+  "nGo": "Watch the cells",
+  "nInfo": "N = {n}",
+  "stepOf": "{i} / {n}",
+  "accuracyIs": "Accuracy {p}%",
+  "startWith": "Start with this number",
+  "result": "What’s the result?",
+  "goal": "Target",
+  "cantDo": "Not allowed: the result must be a whole number ≥ 0",
+  "notTarget": "Not the target — undo a step",
+  "makeHint": "Number → operation → number",
+  "sec": "s",
+  "timeIs": "{s} s, par {p} s",
+  "find1": "Start with 1",
+  "byInk": "Tap the ink colour",
+  "byWord": "Tap what the word says",
+  "noTap": "That’s not the green circle",
+  "tooSlow": "Too slow",
+  "dupes": "There are repeats — find the red cells",
+  "solutionShown": "Solution shown",
+  "sdkHint": "Pick a cell, then a number",
+  "makeWord": "Tap the letters in order",
+  "tryAgain": "Not a word — one more try",
+  "xpGain": "+{n} XP",
+  "nextG": "Next: {g}",
+  "trainDone": "Today’s workout complete",
+  "trainRepeat": "Do it again",
+  "trainDoneToday": "Done today · week: {n} of {g}",
+  "puzzleDone": "Daily puzzle solved",
+  "puzzleFail": "Not this time — a new one tomorrow",
+  "rank": "Rank",
+  "xpTotal": "total XP",
+  "sessions": "games played",
+  "tried": "games tried",
+  "rankNext": "{n} XP to “{r}”",
+  "rankMax": "Top rank",
+  "week": "XP over 7 days",
+  "skills": "Skills and levels",
+  "notYet": "—",
+  "footer": "Web version. Progress is stored only in this browser — you can download it in settings. Kazakh and English texts are draft translations and need native-speaker review.",
+  "shareLine": "Zerde · Daily puzzle {d} · solved in {t}",
+  "weekGoal": "Weekly goal",
+  "weekProg": "{n} of {g} sessions",
+  "weekDone": "Weekly goal met — rest is part of training too",
+  "weekLeft": "{n} to go — any day before Sunday",
+  "weeksRow": "weeks in a row on goal",
+  "sessNote": "A session counts when you finish 3 games in a day. Missing a day doesn’t burn anything.",
+  "settings": "Settings",
+  "language": "Language",
+  "sound": "Sound",
+  "on": "On",
+  "off": "Off",
+  "calm": "Calm mode",
+  "calmSub": "More time to view and answer, larger text, rounds instead of races against the clock",
+  "goalOpt": "{n} times a week",
+  "goalOpt5": "{n} times a week",
+  "goalHint": "In a review of 52 studies, 1–3 sessions a week worked as well as more.",
+  "resetAll": "Reset progress",
+  "resetSure": "Tap again — everything will be erased",
+  "resetDone": "Progress reset",
+  "welcome": "Welcome to Zerde",
+  "welcomeText": "Short games for memory, mental maths, attention and speed. Honestly: training improves what you train — mental arithmetic, memorizing, reaction. We don’t promise to “raise your IQ”.",
+  "pickGoal": "How many sessions a week suit you?",
+  "welcomeGo": "Let’s go",
+  "duelTitle": "Challenge a friend",
+  "duelSub": "Identical tasks for both of you: create a challenge, send the code and compare scores.",
+  "duelGame": "Game",
+  "duelCreate": "Create challenge",
+  "duelCode": "Friend’s code",
+  "duelAccept": "Accept",
+  "duelBad": "Code not recognised — example: QS6-4821",
+  "duelLbl": "Challenge {c}",
+  "duelInfo": "Level is fixed, everyone gets the same tasks",
+  "duelShare": "Zerde · challenge {c} · {g}: {s} points, {p}% accuracy. Can you beat it? Enter the code under “Challenge a friend”.",
+  "duelBest": "Your best on this code: {s}",
+  "growth": "Growth since your first game",
+  "growthHint": "level after first game → now",
+  "weeksHist": "Sessions by week",
+  "course": "Course: method of loci",
+  "courseSub": "4 short lessons. In a 2017 study, people using this technique for 6 weeks more than doubled the number of words they could recall.",
+  "lesson": "Lesson {n}",
+  "practice": "Practice",
+  "lessonDone": "Done",
+  "back": "Back",
+  "lessonOk": "Lesson complete",
+  "lessonMore": "You need 60% to pass — try again",
+  "lociPlace": "Place {i} of {n}",
+  "lociTip": "Picture the object right here: huge, moving, ridiculous",
+  "lociNext": "Next",
+  "lociRecall": "What was here?",
+  "lociScore": "Recalled {n} of {m}",
+  "lociRoute": "Your route",
+  "lociRouteGo": "Got it",
+  "lociOrder": "Tap the places in route order",
+  "ufFix": "Look at the centre",
+  "ufWhich": "What was in the centre?",
+  "ufWhere": "Where was the star?",
+  "ufShow": "Shown for {ms} ms",
+  "car": "Car",
+  "truck": "Truck",
+  "swOdd": "odd",
+  "swEven": "even",
+  "swLess": "less than 5",
+  "swMore": "more than 5",
+  "swParity": "Odd or even?",
+  "swSize": "Less or more than 5?",
+  "sciTitle": "What the science says",
+  "lvTitle": "Level",
+  "lvOf": "of {n}",
+  "lvAuto": "Adjust the level as I play",
+  "lvAutoSub": "After {n} correct answers in a row the level goes up, after a mistake it goes down. Turn off to play the whole game at the chosen level.",
+  "lvReached": "Highest level reached: {n}",
+  "lvHint": "Tip: pick a level where you get about 3 answers in 4 right — not too easy, not too hard.",
+  "lvChange": "Change level",
+  "bestScore": "Best: {s}",
+  "played": "Played: {n}",
+  "lvFixed": "fixed",
+  "newG": "new",
+  "onbStep": "Step {i} of 3",
+  "onb1Title": "A mind workout in 5–10 minutes",
+  "onb2Title": "How many sessions a week?",
+  "onb2Text": "A session is 3 games in a day, about 6 minutes. You can change this in settings.",
+  "onb3Title": "What suits you?",
+  "onbStart": "Start training",
+  "onbPlace": "Find my level",
+  "next": "Next",
+  "myTiers": "Your tiers",
+  "tierShort": "tier {n} of 7",
+  "tierLabel": "Tier {n} · {name}",
+  "dirNone": "not played yet",
+  "placeCta": "Find my level",
+  "placeCtaSub": "4 short tasks, about 3 minutes",
+  "moreTitle": "More",
+  "tierWhat": "What changes at this tier",
+  "tierOfGame": "Levels {a}–{b} of {max}",
+  "placeTitle": "Finding your level",
+  "placeIntro": "4 short tasks — one per area: logic, maths, memory, attention. We use the results to pick your starting tiers. You can skip the test.",
+  "placeGo": "Start the test",
+  "placeSkip": "Skip",
+  "placeStep": "Task {i} of 4",
+  "placeDone": "Done — starting tiers set",
+  "placeNext": "Next task",
+  "placeHome": "Go to home",
+  "vsLast": "Compared with last time",
+  "firstTime": "Your first game here — next time we’ll show what improved.",
+  "dAcc": "accuracy",
+  "dScore": "score",
+  "dLevel": "level",
+  "sameAsLast": "same as last time",
+  "streakTitle": "Week streak",
+  "streakN": "{n} wk in a row",
+  "restFree": "This month’s rest week is still free",
+  "restUsed": "This month’s rest week is used",
+  "restRule": "One week a month without meeting your goal won’t break the streak.",
+  "remTitle": "Calendar reminder",
+  "remSub": "Pick days and a time — we’ll make a repeating event for your calendar. No notifications, no server.",
+  "remTime": "Time",
+  "remAdd": "Download calendar event",
+  "remDone": "zerde.ics downloaded — open it to add the reminder to your calendar.",
+  "remNoDays": "Pick at least one day",
+  "remEvent": "Zerde: mind workout",
+  "remEventText": "5–10 minutes: today’s workout in Zerde",
+  "badgesTitle": "Badges",
+  "badgeNew": "New badge: {b}",
+  "badgesCount": "{n} of {m}",
+  "dataTitle": "My data",
+  "dataSub": "Everything is stored only in this browser. You can download a copy or delete it all.",
+  "exportBtn": "Download my data",
+  "accTitle": "Account · prototype",
+  "accSub": "Demo mode: the “server” lives in this browser. It lets us test sign-in and progress transfer before a real service is chosen.",
+  "accEmail": "Email",
+  "accSend": "Get a code",
+  "accDemoCode": "Demo mode: your code is {c}",
+  "accCode": "Code from the email",
+  "accLogin": "Sign in",
+  "accBad": "Wrong or expired code",
+  "accBadEmail": "Check the email address",
+  "accSigned": "Signed in: {e}",
+  "accSync": "Sync now",
+  "accSynced": "Synced",
+  "accLogout": "Sign out",
+  "accRate": "Too often — try again in a minute",
+  "boardTitle": "Results for this code",
+  "boardYou": "you",
+  "boardEmpty": "Just you so far — send the code to a friend",
+  "boardRejected": "The server rejected the result: {r}",
+  "langName": "English",
+  "skipLink": "Skip to content",
+  "close": "Close",
+  "versionLbl": "Version {v}",
+  "quit": "Leave the game",
+  "tierPick": "Tier",
+  "deleteAll": "Delete all data",
+  "deleteSure": "Tap again — everything will be removed from this device",
+  "deleteDone": "Data deleted",
+  "tierUp": "New tier: {name}",
+  "placeAgain": "Retake the test",
+  "remDays": "Days",
+  "lvExact": "Exact level",
+  "streakNone": "Your streak starts once you meet a weekly goal",
+  "syncErr": "Sync failed ({e})",
+  "later": "Later",
+  "placeLv": "level {lv} in “{g}”",
+  "cardLv": "lv. {lv} of {max}",
+  "badgeGot": "Earned",
+  "dataNote": "A JSON file with your progress, settings and badges. Keep it as a backup.",
+  "placeSummary": "See the results",
+  "onb1Text": "Short games for memory, maths, logic and attention. Honestly: you improve what you train. No promise to “raise your IQ”.",
+  "onbPlaceSub": "4 short tasks, about 3 minutes. You can do it later.",
+  "dSpeed": "s per answer",
+  "boardPlace": "Your place: {n} of {m}",
+  "accDelete": "Delete account",
+  "accDeleteSure": "Tap again — the account and server data will be deleted",
+  "accDeleted": "Account deleted. Progress on this device is kept.",
+  "streakHome": "{n}-week streak",
+  "tierHome": "tier {n}",
+  "catalog": "All games by area",
+  "lessonPass": "You need {p}% to pass"
+ },
+ "cats": {
+  "mem": "Memory",
+  "math": "Mental maths",
+  "att": "Attention",
+  "log": "Logic",
+  "spd": "Speed",
+  "wrd": "Words"
+ },
+ "dirs": {
+  "log": "Logic",
+  "math": "Maths",
+  "mem": "Memory",
+  "att": "Attention & speed"
+ },
+ "ranks": [
+  "Beginner",
+  "Apprentice",
+  "Practitioner",
+  "Expert",
+  "Master",
+  "Grandmaster"
+ ],
+ "tierNames": [
+  "Intro",
+  "Warm-up",
+  "Foundation",
+  "Confident",
+  "Challenging",
+  "Expert",
+  "Master"
+ ],
+ "weekdays": [
+  "Mo",
+  "Tu",
+  "We",
+  "Th",
+  "Fr",
+  "Sa",
+  "Su"
+ ],
+ "games": {
+  "corsi": {
+   "name": "Block sequence",
+   "rule": "Cells light up one by one — tap them in the same order.",
+   "tiers": [
+    "3×3 grid, 3–4 cells",
+    "3×3 grid, 4–5 cells",
+    "4×4 grid, 5–6 cells",
+    "4×4 grid, 7–8 cells",
+    "5×5 grid, 9–10 cells",
+    "5×5 grid, 10–11 cells",
+    "5×5 grid, 12 cells"
+   ]
+  },
+  "digits": {
+   "name": "Digit span",
+   "rule": "Memorize the number and type it. At higher levels — backwards.",
+   "tiers": [
+    "3–4 digits, forward order",
+    "4–6 digits, forward order",
+    "6–7 digits, some in reverse order",
+    "8–9 digits, some in reverse order",
+    "10–11 digits, some in reverse order",
+    "12–13 digits, some in reverse order",
+    "13–14 digits, some in reverse order"
+   ]
+  },
+  "pairs": {
+   "name": "Pairs",
+   "rule": "Find all matching pairs with as few misses as possible.",
+   "tiers": [
+    "3 pairs of cards, 2.4–2.3 s preview",
+    "4 pairs of cards, 2.1–1.9 s preview",
+    "5 pairs of cards, 1.8–1.6 s preview",
+    "6 pairs of cards, 1.4–1.2 s preview",
+    "7 pairs of cards, 1.1–0.9 s preview",
+    "8 pairs of cards, 0.7–0.6 s preview",
+    "9–10 pairs of cards, no preview"
+   ]
+  },
+  "changed": {
+   "name": "What changed",
+   "rule": "Memorize the shapes, then find the one that changed.",
+   "tiers": [
+    "3–4 shapes, 3.5–3.3 s to memorize",
+    "5–6 shapes, 3.2–3 s to memorize",
+    "7–8 shapes, 2.9–2.7 s to memorize",
+    "9–10 shapes, 2.6–2.4 s to memorize",
+    "11–12 shapes, 2.3–2.1 s to memorize",
+    "12–14 shapes, 2–1.8 s to memorize",
+    "14 shapes, 1.7–1.6 s to memorize"
+   ]
+  },
+  "nback": {
+   "name": "N-back",
+   "rule": "Tap “Match” if the cell is the same as N steps ago.",
+   "tiers": [
+    "1-back, a step every 2.5–2.1 s",
+    "1-back, a step every 1.9–1.6 s",
+    "2-back, a step every 2.5–2.1 s",
+    "2-back, a step every 1.9–1.6 s",
+    "3-back, a step every 2.5–2.2 s",
+    "3-back, a step every 2.1–1.8 s",
+    "3-back, a step every 1.6 s"
+   ]
+  },
+  "chain": {
+   "name": "Mental chain",
+   "rule": "Calculate step by step in your head and enter the result.",
+   "tiers": [
+    "3 steps, numbers up to 9, + and − only",
+    "4 steps, numbers up to 9, + and − only",
+    "4–5 steps, numbers up to 19, +, −, × and ÷",
+    "5–6 steps, numbers up to 19, +, −, × and ÷",
+    "7–8 steps, numbers up to 39, +, −, × and ÷",
+    "8–9 steps, numbers up to 39, +, −, × and ÷",
+    "9–10 steps, numbers up to 39, +, −, × and ÷"
+   ]
+  },
+  "speed": {
+   "name": "Quick sums",
+   "rule": "Solve as many problems as you can in 45 seconds.",
+   "tiers": [
+    "+ and − within 20",
+    "+ and − with numbers up to 30",
+    "Times tables",
+    "Two-digit + and −, products up to 12×9",
+    "All four operations, three-digit + and −",
+    "Multiplying and dividing two-digit numbers",
+    "As tier 6 — consolidate: faster, more accurate"
+   ]
+  },
+  "make": {
+   "name": "Make the number",
+   "rule": "Use all numbers and operations to hit the target.",
+   "tiers": [
+    "3 numbers up to 9, operations + −",
+    "3 numbers up to 9, operations + − ×",
+    "4 numbers up to 9, operations + − ×",
+    "4 numbers up to 12, operations + − × ÷",
+    "As tier 4 — consolidate: faster, more accurate",
+    "5 numbers up to 12, operations + − × ÷",
+    "As tier 6 — consolidate: faster, more accurate"
+   ]
+  },
+  "pct": {
+   "name": "Discounts & percents",
+   "rule": "Everyday problems: discounts, tips, price rises. Pick the answer.",
+   "tiers": [
+    "Tasks: percent of a number",
+    "New: price after a discount",
+    "New: bill with a tip",
+    "New: by what percent a price rose",
+    "New: price before a discount",
+    "New: two discounts in a row",
+    "All task types, bigger numbers"
+   ]
+  },
+  "schulte": {
+   "name": "Schulte table",
+   "rule": "Tap the numbers in order from 1 — beat the par time.",
+   "tiers": [
+    "3×3 table, target 17–15 s",
+    "4×4 table, target 27–25 s",
+    "4×4 table, target 24–22 s",
+    "5×5 table, target 32–30 s",
+    "5×5 table, target 28–24 s",
+    "5×5 table, target 37–36 s, numbers reshuffle",
+    "5×5 table, target 35 s, numbers reshuffle"
+   ]
+  },
+  "stroop": {
+   "name": "Colour & word",
+   "rule": "Tap the colour of the ink, not the colour the word names.",
+   "tiers": [
+    "4 colours, fixed buttons, 42–36% congruent",
+    "4 colours, fixed buttons, 33–30% congruent",
+    "4 colours, shuffled buttons, 27–24% congruent",
+    "5 colours, shuffled buttons, 21–12% congruent",
+    "5 colours, shuffled buttons, sometimes “by word”, 10% congruent",
+    "6 colours, shuffled buttons, sometimes “by word”, 10% congruent",
+    "As tier 6 — consolidate: faster, more accurate"
+   ]
+  },
+  "gonogo": {
+   "name": "Go / no-go",
+   "rule": "Tap only the green circle. Don’t tap anything else.",
+   "tiers": [
+    "2 kinds of distractors, shape shown for 1115–1010 ms",
+    "3 kinds of distractors, shape shown for 975–905 ms",
+    "3 kinds of distractors, shape shown for 870–765 ms",
+    "4 kinds of distractors, shape shown for 730–660 ms",
+    "4 kinds of distractors, shape shown for 625–555 ms",
+    "4 kinds of distractors, shape shown for 520–485 ms",
+    "4 kinds of distractors, shape shown for 450 ms"
+   ]
+  },
+  "seq": {
+   "name": "Patterns",
+   "rule": "Find the next number in the sequence.",
+   "tiers": [
+    "Patterns: adding",
+    "New patterns: subtracting",
+    "New patterns: multiplying",
+    "New patterns: two interleaved rows",
+    "New patterns: growing step, squares",
+    "New patterns: Fibonacci, ×2 plus a shift",
+    "New patterns: mixed steps"
+   ]
+  },
+  "sudoku": {
+   "name": "Mini sudoku",
+   "rule": "No number repeats in any row, column or box.",
+   "tiers": [
+    "4×4 grid, 6 empty cells",
+    "4×4 grid, 7 empty cells",
+    "4×4 grid, 8 empty cells",
+    "4×4 grid, 9 empty cells",
+    "6×6 grid, 14–16 empty cells",
+    "6×6 grid, 17–19 empty cells",
+    "6×6 grid, 20–21 empty cells"
+   ]
+  },
+  "cmp": {
+   "name": "More or less",
+   "rule": "Tap the larger value. On a keyboard — arrows ← →.",
+   "tiers": [
+    "Compare two-digit numbers",
+    "Compare sums",
+    "Compare products",
+    "Compare fractions",
+    "As tier 4 — consolidate: faster, more accurate",
+    "Compare percents of numbers",
+    "As tier 6 — consolidate: faster, more accurate"
+   ]
+  },
+  "anag": {
+   "name": "Anagrams",
+   "rule": "Make a word from the shuffled letters.",
+   "tiers": [
+    "4-letter words",
+    "5-letter words",
+    "As tier 2 — consolidate: faster, more accurate",
+    "6-letter words",
+    "As tier 4 — consolidate: faster, more accurate",
+    "7-letter words",
+    "8-letter words"
+   ]
+  },
+  "ufov": {
+   "name": "Centre & edge",
+   "rule": "A vehicle in the centre and a star at the edge flash for a split second. Say what was in the centre and where the star was.",
+   "tiers": [
+    "Shown for 400–289 ms, 8 edge positions, no distractors",
+    "Shown for 246–209 ms, 8 edge positions, no distractors",
+    "Shown for 177–128 ms, 8 edge positions, with distractors",
+    "Shown for 109–67 ms, 8 edge positions, with distractors",
+    "Shown for 57–48 ms, 16 edge positions, with distractors → many distractors",
+    "Shown for 41–30 ms, 16 edge positions, many distractors",
+    "Shown for 25–18 ms, 16 edge positions, many distractors"
+   ]
+  },
+  "sw": {
+   "name": "Task switch",
+   "rule": "Orange frame: odd or even. Blue frame: less or more than 5. The rule switches without warning.",
+   "tiers": [
+    "Rule switches 23–28%, 3.4–3.2 s to answer",
+    "Rule switches 30–35%, 3.1–2.8 s to answer",
+    "Rule switches 38–43%, 2.7–2.5 s to answer",
+    "Rule switches 45–50%, 2.4–2.2 s to answer",
+    "Rule switches 53–57%, 2.1–1.9 s to answer",
+    "Rule switches 60%, 1.7–1.5 s to answer",
+    "Rule switches 60%, 1.4–1.3 s to answer"
+   ]
+  },
+  "loci": {
+   "name": "Memory palace",
+   "rule": "Walk a route through a home and “place” an object at each spot. Then recall what was where.",
+   "tiers": [
+    "4–5 items, with imagery tips",
+    "5–6 items",
+    "6–7 items, +2 decoys at recall",
+    "8–9 items, +2 decoys at recall",
+    "9–10 items, +4 decoys at recall",
+    "11 items, +4 decoys at recall",
+    "12 items, +4 decoys at recall"
+   ]
+  }
+ },
+ "badges": {
+  "first": {
+   "name": "First step",
+   "desc": "Play your first game"
+  },
+  "daily": {
+   "name": "Daily workout",
+   "desc": "Finish a whole daily workout"
+  },
+  "puzzle": {
+   "name": "Daily puzzle",
+   "desc": "Solve the daily puzzle"
+  },
+  "sess10": {
+   "name": "10 sessions",
+   "desc": "Complete 10 sessions"
+  },
+  "week": {
+   "name": "Weekly goal",
+   "desc": "Meet your weekly goal"
+  },
+  "streak4": {
+   "name": "Four weeks",
+   "desc": "A 4-week streak"
+  },
+  "tier4": {
+   "name": "Confident",
+   "desc": "Reach tier 4 in any game"
+  },
+  "allDirs": {
+   "name": "All-rounder",
+   "desc": "Play all 4 areas in one week"
+  },
+  "course": {
+   "name": "Memory palace",
+   "desc": "Finish all 4 course lessons"
+  },
+  "duel": {
+   "name": "Challenger",
+   "desc": "Play a challenge by code"
+  }
+ },
+ "courses": {
+  "loci": {
+   "title": "Course: method of loci",
+   "sub": "4 short lessons. In a 2017 study, people using this technique for 6 weeks more than doubled the number of words they could recall.",
+   "lessons": [
+    {
+     "title": "The route",
+     "text": [
+      "The method of loci is an ancient orators’ technique: you walk through a familiar place in your mind and “put” what you need to remember along the way.",
+      "Step one is the route. It must be very familiar and always walked in the same order: door → doormat → coat hook → mirror… Later, swap our route for your own home."
+     ]
+    },
+    {
+     "title": "Vivid images",
+     "text": [
+      "The brain remembers the unusual. Join each object and place into one scene: exaggerate the size, add movement, sound, smell, absurdity.",
+      "Not “an umbrella by the door” but “a giant umbrella pops open and gets stuck in the doorway”. The sillier, the better."
+     ]
+    },
+    {
+     "title": "A long list",
+     "text": [
+      "Once the route feels natural you can place 10 objects or more. Don’t rush while memorizing.",
+      "To recall, walk the route again, place by place — the objects will be “waiting” where you left them."
+     ]
+    },
+    {
+     "title": "Numbers into pictures",
+     "text": [
+      "Numbers are hard to remember, pictures are easy. Each digit looks like an object: 0 — ball, 1 — candle, 2 — swan, 3 — seagull, 4 — sail, 5 — hook, 6 — cherry, 7 — scythe, 8 — snowman, 9 — balloon on a string.",
+      "2-7-1 becomes “a swan with a scythe carrying a candle”. Place such scenes along your route to remember a phone number or PIN."
+     ]
+    }
+   ]
+  }
+ },
+ "science": {
+  "title": "What the science says",
+  "verdicts": {
+   "hi": "Strong evidence",
+   "mid": "Moderate evidence",
+   "lo": "No effect",
+   "us": "Our stance"
+  },
+  "items": [
+   {
+    "v": "hi",
+    "title": "Speed of processing — the strongest evidence",
+    "text": "In the ACTIVE study (2,802 people over 65), those who did 10 speed-training sessions plus boosters were diagnosed with dementia 25% less often 20 years later. “Centre & edge” is modelled on that task. Our app itself has not been tested this way, so we don’t promise protection from dementia.",
+    "src": [
+     "jh",
+     "nbc"
+    ]
+   },
+   {
+    "v": "hi",
+    "title": "Method of loci — works for memorizing",
+    "text": "After 6 weeks of 30 minutes a day, novices more than doubled the number of words they could recall, and the gain held 4 months later. That’s why the app has the “Memory palace” game and a 4-lesson course.",
+    "src": [
+     "st"
+    ]
+   },
+   {
+    "v": "mid",
+    "title": "Arithmetic and percents — the skill itself grows",
+    "text": "Regular mental arithmetic makes you faster and more accurate at arithmetic. That’s useful day to day: discounts, change, tips. Studies don’t find a transfer to “general ability”.",
+    "src": [
+     "bar"
+    ]
+   },
+   {
+    "v": "lo",
+    "title": "What brain games don’t do",
+    "text": "Large reviews show training improves the trained tasks and similar ones, but hardly transfers to intelligence, school or work. In one study a 10-week commercial programme did no better than ordinary video games.",
+    "src": [
+     "sim",
+     "sala",
+     "kab"
+    ]
+   },
+   {
+    "v": "mid",
+    "title": "How to train",
+    "text": "A review of 52 studies: the effect is small but real. Training 1–3 times a week worked as well as more often, and training with others beat training alone. Hence a weekly goal instead of a daily race, and challenges with friends.",
+    "src": [
+     "lam"
+    ]
+   },
+   {
+    "v": "us",
+    "title": "What we promise",
+    "text": "We promise: you’ll get better at the games you train — and see it in numbers. We don’t promise to “raise your IQ”, “prevent dementia” or “make you more successful”.",
+    "src": []
+   }
+  ]
+ }
+}

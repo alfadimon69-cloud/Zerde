@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Зерде — тренажёр ума</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: игривый, но собранный — карманный сборник головоломок
+   IDEA: колода карточек-навыков, у каждого навыка свой цвет
+   PICTURE: коралловая «Тренировка дня» с тремя карточками игр, дальше сами игры
+   COLOUR+TYPE: белый / ночной индиго, коралловый акцент, 6 цветов навыков; Unbounded + Manrope
+   LAYOUT: шапка, тренировка и задача дня, сетка игр по навыкам; игра — столбец до 560px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12132a);--card:light-dark(#f2f1fa,#1e2042);--line:light-dark(#e2e0f0,#2d3058);--ink:light-dark(#16172e,#f1f0ff);--mute:light-dark(#5b5d7a,#a9abd0);--acc:#ff5b3a;--ok:light-dark(#12945a,#3ad28a);--bad:light-dark(#d92b36,#ff6b72);--mem:#7b5cff;--math:#f07c12;--att:#0a9b9b;--log:#2f6bff;--spd:#e0306f;--wrd:#2a9c47}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;padding:12px max(5vw,16px);background:var(--bg);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand b{font-family:Unbounded,Manrope,sans-serif;font-size:20px;line-height:1}
+.brand small{display:block;color:var(--mute);font-size:13px;line-height:1.2;margin-top:3px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:99px;background:var(--card);font-weight:800;font-size:14px;white-space:nowrap}
+.pill svg{width:18px;height:18px}
+.tbtn{height:40px;min-width:44px;padding:0 10px;border-radius:12px;background:var(--card);font-weight:800;font-size:13px;display:grid;place-items:center}
+.tbtn svg{width:20px;height:20px}
+.tabs{display:flex;gap:6px;padding:10px max(5vw,16px) 0}
+.tab{height:42px;padding:0 18px;border-radius:12px;font-weight:800;color:var(--mute)}
+.tab[aria-current=true]{background:var(--card);color:var(--ink)}
+body.playing .tabs{display:none}
+@media(max-width:440px){.brand small{display:none}.pill.xp{display:none}}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#ff5b3a"/><path d="M10 11.5h16L10 24.5h16" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="11.5" r="2.6" fill="#16172e"/></svg>
+    <div><b>Зерде</b><small data-t="tagline">тренажёр памяти и счёта</small></div>
+  </div>
+  <button class="pill goal" id="goalPill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 3v4M16 3v4M8 14l3 3 5-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="goalN">0/3</span></button>
+  <span class="pill xp" id="xpPill"><span data-t="xpShort">XP</span> <span id="xpN">0</span></span>
+  <button class="tbtn" id="langBtn" aria-label="Язык / Тіл / Language">RU</button>
+  <button class="tbtn" id="setBtn" aria-label="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+</header>
+<nav class="tabs" aria-label="Разделы">
+  <button class="tab" data-view="home" aria-current="true" data-t="games">Игры</button>
+  <button class="tab" data-view="stats" aria-current="false" data-t="progress">Прогресс</button>
+  <button class="tab" data-view="sci" aria-current="false" data-t="science">Наука</button>
+</nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;padding-top:18px}
+.train{background:var(--acc);color:#fff;border-radius:28px;padding:clamp(20px,3.5vw,36px);display:grid;align-content:start}
+.train h1{font-size:clamp(30px,5vw,46px)}
+.train p{margin:8px 0 20px;font-weight:600;opacity:.95}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.tri{background:#fff;color:#16172e;border-radius:20px;padding:14px 12px;display:grid;gap:6px;align-content:start;min-height:132px;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.tri svg{width:42px;height:42px;color:var(--c)}
+.tri b{font-size:14px;line-height:1.25;hyphens:auto;overflow-wrap:anywhere}
+.tri span{font-size:13px;color:#5b5d7a}
+.big{height:56px;padding:0 28px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:800;font-size:17px;justify-self:start}
+.train .big{background:#16172e;color:#fff}
+.puz{background:var(--card);border-radius:28px;padding:clamp(20px,3vw,30px);display:grid;gap:10px;align-content:start}
+.puz h2{font-size:22px}
+.puz p{margin:0;color:var(--mute)}
+.puz svg{width:min(100%,190px);height:auto;margin:4px 0 6px;color:var(--log)}
+.puz .big{background:var(--log);color:#fff}
+@media(max-width:780px){.hero{grid-template-columns:minmax(0,1fr)}.puz svg{width:140px}}
+@media(max-width:420px){.trio{gap:6px}.tri{padding:10px 8px;min-height:118px}.tri svg{width:34px;height:34px}.tri b{font-size:13px}}
+</style>
+<main id="home">
+  <section class="band onb" id="onb" hidden></section>
+  <section class="band hero">
+    <div class="train">
+      <h1 data-t="dailyTitle">Тренировка дня</h1>
+      <p id="trainNote">3 игры · около 6 минут</p>
+      <div class="trio" id="trio"></div>
+      <button class="big" id="trainBtn" data-t="start">Начать</button>
+    </div>
+    <div class="puz">
+      <h2 data-t="puzzleTitle">Задача дня</h2>
+      <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="2" y="2" width="116" height="116" rx="10" fill="none" stroke="currentColor" stroke-width="3"/><path d="M41 2v116M80 2v116M2 41h116M2 80h116" stroke="currentColor" stroke-width="3"/><path d="M21 2v116M60 2v116M99 2v116M2 21h116M2 60h116M2 99h116" stroke="currentColor" stroke-width="1" opacity=".35"/><g font-family="Unbounded,sans-serif" font-size="13" font-weight="700" fill="currentColor" text-anchor="middle"><text x="11" y="16">3</text><text x="50" y="55">1</text><text x="89" y="35">5</text><text x="31" y="94">6</text><text x="109" y="74">2</text><text x="70" y="114">4</text></g></svg>
+      <p id="pzState">Мини-судоку 6×6 — одна для всех</p>
+      <button class="big" id="pzBtn" data-t="solve">Решить</button>
+    </div>
+  </section>
+
+  <style>
+  .cats{display:grid;gap:30px;padding-top:8px}
+  .cats>h2{font-size:clamp(24px,3.5vw,32px)}
+  .cat h3{display:flex;align-items:center;gap:10px;font-size:18px;margin-bottom:12px}
+  .cat h3 svg{width:28px;height:28px;color:var(--c)}
+  .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+  .gc{text-align:left;padding:16px;border-radius:20px;background:color-mix(in srgb,var(--c) 13%,var(--bg));display:grid;gap:6px;min-height:140px;align-content:start;transition:transform .15s}
+  .gc:hover{transform:translateY(-2px)}
+  .gc b{font-size:16px;line-height:1.25}
+  .gc span{font-size:13px;color:var(--mute);line-height:1.4}
+  .gc em{font-style:normal;font-size:13px;font-weight:800;margin-top:auto}
+  .lvbar{height:6px;border-radius:9px;background:color-mix(in srgb,var(--c) 22%,transparent);overflow:hidden}
+  .lvbar i{display:block;height:100%;background:var(--c);border-radius:inherit}
+  .foot{color:var(--mute);font-size:13px;padding-top:0}
+  </style>
+  <div class="mid">
+  <section class="band course" id="course"></section>
+  <section class="band duelbox" id="duelBox"></section>
+  </div>
+  <section class="band cats" id="cats"></section>
+  <p class="band foot" data-t="footer">Прототип для проверки игр. Прогресс хранится только в этом браузере. Казахские тексты — черновой перевод, нужна вычитка носителем языка.</p>
+</main>
+
+<style>
+#play{max-width:600px;margin:0 auto;padding:14px 16px 48px;--c:var(--acc)}
+.phead{display:flex;align-items:center;gap:12px}
+.x{width:44px;height:44px;border-radius:14px;background:var(--card);display:grid;place-items:center;flex:none}
+.x svg{width:20px;height:20px}
+.ptitle{margin-right:auto;display:grid}
+.ptitle b{font-family:Unbounded,Manrope,sans-serif;font-size:17px;line-height:1.2}
+.ptitle span{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.lvl{background:var(--c);color:#fff;font-weight:800;border-radius:99px;padding:7px 13px;font-size:14px;white-space:nowrap}
+.pbar{height:6px;background:var(--card);border-radius:9px;margin:14px 0 10px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--c);transition:width .2s}
+.prule{color:var(--mute);font-size:14px;margin:0 0 4px;text-align:center}
+.pmsg{min-height:28px;font-weight:800;margin:4px 0 10px;text-align:center}
+.pmsg.ok{color:var(--ok)}.pmsg.bad{color:var(--bad)}
+.stage{display:grid;gap:16px;justify-items:center;border-radius:24px;padding:8px}
+.stage.good{animation:sg .5s}.stage.bad{animation:sb .5s}
+@keyframes sg{0%{box-shadow:0 0 0 4px var(--ok)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes sb{0%{box-shadow:0 0 0 4px var(--bad)}100%{box-shadow:0 0 0 0 transparent}}
+.grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;width:min(100%,400px)}
+.cell{aspect-ratio:1;border-radius:14px;background:var(--card);display:grid;place-items:center;padding:14%;transition:background .12s}
+.cell svg{width:100%;height:100%}
+.cell.on{background:var(--c)}.cell.hint{background:color-mix(in srgb,var(--c) 50%,var(--card))}
+.cell.miss{background:var(--bad)}.cell.right{box-shadow:inset 0 0 0 4px var(--ok)}
+.num{font-family:Unbounded,Manrope,sans-serif;font-size:clamp(17px,5vw,26px);font-weight:700;padding:0}
+.num.done{opacity:.22}
+.bignum{font-family:Unbounded,Manrope,sans-serif;font-size:clamp(32px,10vw,56px);font-weight:700;text-align:center;min-height:1.3em;line-height:1.2;overflow-wrap:anywhere}
+.pop{animation:pop .3s}@keyframes pop{from{transform:scale(.6);opacity:.2}}
+.kdisp{font-family:Unbounded,Manrope,sans-serif;font-size:30px;min-height:54px;width:min(100%,320px);text-align:center;border-bottom:3px solid var(--c);padding:4px 8px;letter-spacing:.06em;overflow-wrap:anywhere}
+.keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,320px)}
+.key{height:56px;border-radius:14px;background:var(--card);font-size:22px;font-weight:800}
+.key:active,.choice:active,.tile:active{transform:scale(.96)}
+.kok{background:var(--c);color:#fff;font-size:18px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,440px)}
+.choice{min-height:62px;border-radius:16px;background:var(--card);font-weight:800;font-size:18px;padding:8px;white-space:nowrap}
+.choice.right{background:var(--ok);color:#fff}.choice.wrongc{background:var(--bad);color:#fff}
+.qtext{font-size:19px;font-weight:700;text-align:center;max-width:460px;line-height:1.45;margin:0}
+.seqrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.seqrow span{min-width:58px;height:58px;padding:0 10px;border-radius:14px;background:var(--card);display:grid;place-items:center;font-family:Unbounded,Manrope,sans-serif;font-weight:700;font-size:20px}
+.seqrow .qm{background:var(--c);color:#fff}
+.pc{aspect-ratio:1;border-radius:14px;background:var(--c);padding:16%;display:grid;place-items:center;transition:background .15s,opacity .3s;background-image:radial-gradient(circle,rgba(255,255,255,.35) 2px,transparent 2.5px);background-size:14px 14px}
+.pc .face{display:none;width:100%;height:100%}.pc .face svg{width:100%;height:100%}
+.pc.up{background:var(--card);background-image:none}.pc.up .face{display:block}.pc.got{opacity:.4}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tile{min-width:64px;height:64px;padding:0 12px;border-radius:16px;background:var(--card);font-family:Unbounded,Manrope,sans-serif;font-size:22px;font-weight:700}
+.tile.sel{background:var(--c);color:#fff}.tile.gone{opacity:.2}
+.letters .tile{text-transform:uppercase;min-width:50px;height:54px;font-size:20px}
+.ops{display:flex;gap:10px}
+.opb{width:56px;height:56px;border-radius:50%;border:2px solid var(--c);font-size:24px;font-weight:800}
+.opb.sel{background:var(--c);color:#fff}
+.target{display:flex;align-items:baseline;gap:10px;font-weight:700;color:var(--mute)}
+.target b{font-family:Unbounded,Manrope,sans-serif;font-size:46px;color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ghost{height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);font-weight:700;font-size:15px}
+.slots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.slot{width:40px;height:50px;border-bottom:3px solid var(--c);font-family:Unbounded,Manrope,sans-serif;font-size:22px;font-weight:700;display:grid;place-items:center;text-transform:uppercase}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.cue{font-weight:800;padding:7px 16px;border-radius:99px;background:var(--card)}
+.cue.flip{background:var(--ink);color:var(--bg)}
+.sword{font-family:Unbounded,Manrope,sans-serif;font-size:clamp(28px,9vw,46px);font-weight:700;min-height:1.4em;text-align:center}
+.swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,360px)}
+.sw{height:64px;border-radius:16px}
+.gopad{width:min(100%,300px);aspect-ratio:1;border-radius:28px;background:var(--card);padding:22%}
+.gopad svg{width:100%;height:100%}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,460px)}
+.dside{min-height:140px;border-radius:22px;background:var(--card);font-family:Unbounded,Manrope,sans-serif;font-size:clamp(20px,6vw,30px);font-weight:700;padding:10px}
+.fr{display:inline-grid;line-height:1.15;text-align:center}.fr i{font-style:normal;padding:0 8px}.fr i:first-child{border-bottom:3px solid currentColor}
+.sdk{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));width:min(100%,380px);border:3px solid var(--ink);border-radius:12px;overflow:hidden}
+.sdk button{aspect-ratio:1;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-family:Unbounded,Manrope,sans-serif;font-size:clamp(17px,5vw,24px);font-weight:700}
+.sdk .br{border-right:3px solid var(--ink)}.sdk .bb{border-bottom:3px solid var(--ink)}
+.sdk .us{color:var(--c)}.sdk .sl{background:color-mix(in srgb,var(--c) 22%,transparent)}.sdk .cf{background:color-mix(in srgb,var(--bad) 28%,transparent);color:var(--bad)}
+.npad{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.npad button{width:54px;height:54px;border-radius:14px;background:var(--card);font-size:20px;font-weight:800}
+.clock{font-variant-numeric:tabular-nums;color:var(--mute);margin:0;font-weight:700}
+.nbinfo{margin:0;font-weight:800}
+.wide{width:min(100%,320px);justify-self:center}
+.okb{background:var(--ok)!important;color:#fff!important}.badb{background:var(--bad)!important;color:#fff!important}
+.res{display:grid;gap:16px;text-align:center;padding:16px 0}
+.res h2{font-size:clamp(24px,6vw,32px)}
+.res p{margin:0;color:var(--mute);font-weight:700}
+.r3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.r3 div{background:var(--card);border-radius:16px;padding:14px 6px}
+.r3 b{display:block;font-family:Unbounded,Manrope,sans-serif;font-size:clamp(18px,5vw,24px);white-space:nowrap}
+.r3 span{font-size:13px;color:var(--mute)}
+.rbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.rbtns .big{background:var(--c);color:#fff}
+.share{background:var(--card);border-radius:14px;padding:12px;font-weight:700;-webkit-user-select:all;user-select:all}
+</style>
+<section id="play" hidden>
+  <div class="phead">
+    <button class="x" id="quit" aria-label="Выйти"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <div class="ptitle"><b id="pName"></b><span id="pInfo"></span></div>
+    <button class="lvl" id="pLv"></button>
+  </div>
+  <div class="pbar"><i id="pBar"></i></div>
+  <p class="prule" id="pRule"></p>
+  <p class="pmsg" id="pMsg" aria-live="polite"></p>
+  <div class="stage" id="stage"></div>
+  <div class="res" id="res" hidden></div>
+</section>
+
+<style>
+#stats{max-width:960px;margin:0 auto;display:grid;gap:28px}
+#stats h1{font-size:clamp(28px,5vw,40px)}
+#stats h2{font-size:20px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--card);border-radius:18px;padding:16px}
+.kpi b{display:block;font-family:Unbounded,Manrope,sans-serif;font-size:26px;line-height:1.2}
+.kpi span{color:var(--mute);font-size:13px}
+.rankbar{height:12px;border-radius:9px;background:var(--card);overflow:hidden;margin:10px 0 6px}
+.rankbar i{display:block;height:100%;background:var(--acc)}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5em;gap:12px;align-items:center;font-size:14px}
+.row .bar{height:10px;border-radius:9px;background:var(--card);overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--c,var(--acc));border-radius:inherit}
+.row>span{hyphens:auto;overflow-wrap:anywhere;line-height:1.3}
+.row em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.scat{display:grid;gap:10px}
+.scat h3{font-size:16px;display:flex;gap:8px;align-items:center}.scat h3 svg{width:22px;height:22px;color:var(--c)}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.2em;gap:8px;font-size:13px}}
+</style>
+<section id="stats" class="band" hidden></section>
+<section id="sci" class="band page" hidden></section>
+<section id="set" class="band page" hidden></section>
+<section id="lesson" class="band page" hidden></section>
+<section id="pre" class="band page" hidden></section>
+
+<style>
+/* шапка: цель недели */
+.pill.goal{color:var(--ink)}.pill.goal svg{color:var(--mute)}
+.pill.goal.met{background:color-mix(in srgb,var(--ok) 18%,var(--card))}.pill.goal.met svg{color:var(--ok)}
+/* онбординг */
+.onb{padding-bottom:0}
+.onbin{background:var(--card);border-radius:28px;padding:clamp(20px,3.5vw,34px);display:grid;gap:14px;justify-items:start;max-width:760px}
+.onbin h2{font-size:clamp(24px,4vw,32px)}.onbin p{margin:0}.onbin .q{font-weight:800}.hint{color:var(--mute);font-size:14px}
+.onbin .big{background:var(--acc);color:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);font-weight:700;background:var(--bg)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tog{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.tog input{width:22px;height:22px;margin:3px 0 0;accent-color:var(--acc);flex:none}
+.tog span{display:grid}.tog small{color:var(--mute);font-size:14px}
+/* курс и дуэли */
+.course,.duelbox{padding-top:20px;padding-bottom:8px}
+@media(min-width:980px){.mid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding:0 max(5vw,16px);gap:40px}.mid>.band{padding-left:0;padding-right:0}.mid .lessons{grid-template-columns:repeat(2,minmax(0,1fr))}.dform label{max-width:none}}
+.chead,.dhead{display:grid;gap:6px;margin-bottom:14px;max-width:720px}.chead h2,.dhead h2{font-size:clamp(22px,3.2vw,28px)}.chead p,.dhead p{margin:0;color:var(--mute)}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.les{text-align:left;border-radius:20px;padding:16px;background:color-mix(in srgb,var(--mem) 13%,var(--bg));display:grid;gap:4px;min-height:118px;align-content:start}
+.les span{font-size:13px;font-weight:800;color:var(--mem)}.les b{font-size:16px;line-height:1.25}.les em{font-style:normal;font-size:13px;font-weight:800;margin-top:auto;color:var(--mute)}
+.les.done em{color:var(--ok)}
+.duelbox{display:grid}
+.dform{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px}
+.dform label{display:grid;gap:4px;font-size:13px;font-weight:800;color:var(--mute);flex:1 1 220px;max-width:340px}
+.dform select,.dform input{height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;padding:0 14px;font-size:16px}
+.dform input{text-transform:uppercase;letter-spacing:.08em;font-family:Unbounded,Manrope,sans-serif}
+.dform .big{height:52px;background:var(--spd);color:#fff}.dform .big.alt{background:var(--ink);color:var(--bg)}
+.derr{color:var(--bad);font-weight:700;margin:0;min-height:1.5em}
+.gc .new{font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--c);color:#fff;border-radius:99px;padding:2px 7px;vertical-align:2px;white-space:nowrap}
+/* новые игры */
+.uf{width:min(100%,340px)}.uf svg{width:100%;height:auto;display:block;color:var(--ink)}
+.ufp{fill:var(--bg);stroke:var(--c);stroke-width:3;cursor:pointer}.ufp:hover{fill:color-mix(in srgb,var(--c) 25%,var(--bg))}
+.ufp.ok{fill:var(--ok);stroke:var(--ok)}.ufp.no{fill:var(--bad);stroke:var(--bad)}
+.uveh{display:grid;place-items:center;gap:6px;font-family:Manrope,sans-serif;font-size:16px}.uveh svg{width:72%;max-width:150px;color:var(--ink)}
+.dside.sel{box-shadow:inset 0 0 0 4px var(--c)}
+.swf{width:150px;height:150px;border:12px solid;border-radius:30px;display:grid;place-items:center;font-family:Unbounded,Manrope,sans-serif;font-size:64px;font-weight:700}
+.swb{display:grid;place-content:center;gap:4px;min-height:110px}.swb span{display:block;font-size:.62em;opacity:.35;line-height:1.2}.swb span.on{font-size:1em;opacity:1}
+.loc{width:min(100%,420px);background:var(--card);border-radius:24px;padding:20px;display:grid;gap:4px;text-align:center}
+.loc small{color:var(--mute);font-weight:700}.loc b{font-family:Unbounded,Manrope,sans-serif;font-size:clamp(22px,6vw,28px);line-height:1.2}
+.loc .arrow{color:var(--mute);font-size:22px}.loc em{font-style:normal;font-family:Unbounded,Manrope,sans-serif;font-size:clamp(26px,7vw,34px);color:var(--c);line-height:1.2;overflow-wrap:anywhere}
+.loc p{margin:8px 0 0;color:var(--mute);font-size:14px}.loc.small{padding:14px}
+.lbar{width:min(100%,420px);margin:0}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;width:min(100%,460px)}
+.ochip{font-size:16px;white-space:normal;min-height:52px;line-height:1.2}.ochip:disabled{opacity:1}
+.rlist{margin:0;padding:16px 16px 16px 44px;background:var(--card);border-radius:20px;width:min(100%,420px);columns:2;column-gap:28px;font-weight:700;line-height:1.9}
+/* прогресс */
+.wgoal{background:var(--card);border-radius:24px;padding:20px;display:grid;gap:14px}.wgoal h2{margin:2px 0 4px}
+.wgoal.met{background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.wdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:460px}
+.wd{display:grid;justify-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--mute)}
+.wd i{width:100%;max-width:44px;aspect-ratio:1;border-radius:12px;background:var(--bg);border:2px solid var(--line)}
+.wd.on i{background:var(--ok);border-color:var(--ok)}.wd.today{color:var(--ink)}.wd.today i{border-color:var(--ink)}
+.small{font-size:13px}
+.row .bar{position:relative}.row .bar i.f0{position:absolute;left:0;top:0;opacity:.3;background:var(--ink);z-index:1}
+.row .bar i:not(.f0){position:relative}
+.gm{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
+/* страницы */
+.page{max-width:860px;margin:0 auto;display:grid;gap:22px;align-content:start}
+.page h1{font-size:clamp(28px,5vw,40px)}
+.page>p{margin:0;font-size:17px;line-height:1.6}
+.page .big{background:var(--mem);color:#fff}.page>.ghost{justify-self:start}
+.scards{display:grid;gap:14px}
+.sc{background:var(--card);border-radius:22px;padding:20px;display:grid;gap:8px;border-left:6px solid var(--mute)}
+.sc.hi{border-color:var(--ok)}.sc.mid{border-color:var(--math)}.sc.lo{border-color:var(--bad)}.sc.us{border-color:var(--acc)}
+.sc h2{font-size:19px}.sc p{margin:0;line-height:1.6}
+.verd{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.srcs{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}.srcs a{color:var(--log);font-weight:700}
+.srow{display:grid;gap:10px;padding-bottom:20px;border-bottom:1px solid var(--line)}.srow h3{font-size:16px}
+.danger{color:var(--bad);border-color:var(--bad)!important;justify-self:start}
+/* выбор уровня */
+.lvpick{background:var(--card);border-radius:24px;padding:20px;display:grid;gap:12px}.lvpick h3{font-size:16px}
+.stepper{display:flex;align-items:center;gap:14px}
+.stepper button{width:56px;height:56px;border-radius:16px;background:var(--c);color:#fff;font-size:28px;font-weight:800;line-height:1}
+.stepper button:disabled{opacity:.3}
+.stepper output{font-family:Unbounded,Manrope,sans-serif;font-size:40px;font-weight:700;min-width:3.2em;text-align:center;line-height:1}
+.stepper output small{display:block;font-family:Manrope,sans-serif;font-size:14px;color:var(--mute);font-weight:700;margin-top:4px}
+#lvRange{width:100%;accent-color:var(--c);height:28px;margin:0}
+.lvscale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-weight:700;margin-top:-8px}
+#pre .big{background:var(--c);color:#fff;justify-self:start}#pre>p.sub{font-size:14px}
+button.lvl:not(:disabled){cursor:pointer}button.lvl:not(:disabled)::after{content:' ▾';font-size:.8em}
+/* спокойный режим */
+body.calm{font-size:18px}
+body.calm .prule{font-size:16px}body.calm .qtext{font-size:22px}body.calm .gc span{font-size:15px}
+body.calm .bignum{font-size:clamp(40px,12vw,64px)}body.calm .choice{font-size:20px;min-height:68px}body.calm .key{height:62px}
+@media(max-width:440px){.tabs{gap:2px}.tab{padding:0 12px}.rlist{columns:1}}
+</style>
+<script>
+{
+/* ---------- утилиты ---------- */
+const $=s=>document.querySelector(s);
+const h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rnd=Math.random;
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const daySeed=k=>+k.replace(/-/g,'');
+const fmt=(n,l)=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,(l||lang)==='en'?',':' ');
+const money=(v,l)=>(l||lang)==='en'?'$'+fmt(v,'en'):fmt(v,l)+' ₸';
+const clock=ms=>{const s=Math.round(ms/1000);return `${Math.floor(s/60)}:${pad(s%60)}`};
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dayKey(d)};
+
+/* ---------- тексты ---------- */
+const T={
+ru:{tagline:'тренажёр памяти и счёта',games:'Игры',progress:'Прогресс',science:'Наука',xpShort:'XP',dailyTitle:'Тренировка дня',dailyNote:'3 игры · около 6 минут',start:'Начать',again:'Ещё раз',menu:'К играм',puzzleTitle:'Задача дня',puzzleSub:'Мини-судоку 6×6 — одна для всех',solve:'Решить',solved:'Решено за {t}',copy:'Скопировать',copied:'Скопировано',allGames:'Все игры',level:'ур.',round:'раунд {i} из {n}',timeLeft:'осталось {s} с',score:'очки',remember:'Запоминайте',repeat:'Повторите',correct:'Верно',wrong:'Ошибка',answer:'Ответ: {a}',erase:'Стереть',undo:'Отменить',reset:'Сначала',giveUp:'Сдаюсь',skip:'Пропустить',match:'Совпадает',accuracy:'точность',levelCh:'уровень',best:'Новый рекорд!',great:'Отлично!',good:'Хорошо',grow:'Есть куда расти',reverse:'Введите задом наперёд',typeIt:'Введите число',findPairs:'Найдите пары',misses:'Промахов: {n}',whatChanged:'Что изменилось?',nGo:'Следите за клетками',nInfo:'N = {n}',stepOf:'{i} / {n}',accuracyIs:'Точность {p}%',startWith:'Начинаем с этого числа',result:'Сколько получилось?',goal:'Цель',cantDo:'Так нельзя: нужно целое неотрицательное число',notTarget:'Не та цель — отмените ход',makeHint:'Число → действие → число',sec:'с',timeIs:'{s} с при норме {p} с',find1:'Начните с 1',byInk:'Жмите цвет букв',byWord:'Жмите то, что написано',noTap:'Это не зелёный круг',tooSlow:'Не успели',dupes:'Есть повторы — найдите красные клетки',solutionShown:'Показано решение',sdkHint:'Выберите клетку и число',makeWord:'Нажимайте буквы по порядку',tryAgain:'Не то слово — ещё попытка',xpGain:'+{n} опыта',nextG:'Дальше: {g}',trainDone:'Тренировка дня завершена',trainRepeat:'Пройти ещё раз',trainDoneToday:'Сегодня выполнено · неделя: {n} из {g}',puzzleDone:'Задача дня решена',puzzleFail:'Не вышло — завтра будет новая',rank:'Ранг',xpTotal:'опыта всего',sessions:'игр сыграно',tried:'игр открыто',rankNext:'До ранга «{r}» — {n} опыта',rankMax:'Высший ранг',week:'Опыт за 7 дней',skills:'Навыки и уровни',notYet:'—',
+footer:'Веб-версия. Прогресс хранится только в этом браузере. Казахские и английские тексты — черновой перевод, нужна вычитка носителями языка.',shareLine:'Зерде · Задача дня {d} · решено за {t}',
+weekGoal:'Цель недели',weekProg:'{n} из {g} занятий',weekDone:'Цель недели выполнена — отдых тоже часть тренировки',weekLeft:'Осталось {n} — в любой день до воскресенья',weeksRow:'недель подряд с целью',sessNote:'Занятие засчитывается, когда за день пройдено 3 игры. Пропуск дня ничего не сжигает.',
+settings:'Настройки',language:'Язык',sound:'Звук',on:'Вкл.',off:'Выкл.',calm:'Спокойный режим',calmSub:'Больше времени на показ и ответ, крупнее текст, вместо гонки на время — раунды',goalOpt:'{n} раза в неделю',goalOpt5:'{n} раз в неделю',goalHint:'В обзоре 52 исследований 1–3 занятия в неделю помогали не хуже, чем больше занятий.',resetAll:'Сбросить прогресс',resetSure:'Нажмите ещё раз — всё будет стёрто',resetDone:'Прогресс сброшен',
+welcome:'Добро пожаловать в Зерде',welcomeText:'Короткие игры на память, счёт, внимание и скорость. Честно: тренировка улучшает то, что вы тренируете, — счёт в уме, запоминание, реакцию. «Поднять IQ» мы не обещаем.',pickGoal:'Сколько занятий в неделю удобно?',welcomeGo:'Поехали',
+duelTitle:'Дуэль с другом',duelSub:'Одинаковые задания для обоих: создайте вызов, отправьте код и сравните очки.',duelGame:'Игра',duelCreate:'Создать вызов',duelCode:'Код от друга',duelAccept:'Принять',duelBad:'Код не распознан — пример: QS6-4821',duelLbl:'Дуэль {c}',duelInfo:'Уровень зафиксирован, задания одинаковые у всех',duelShare:'Зерде · дуэль {c} · {g}: {s} очков, точность {p}%. Сможешь больше? Введи код в разделе «Дуэль с другом».',duelBest:'Ваш лучший результат по этому коду: {s}',
+growth:'Рост с первой игры',growthHint:'уровень после первой игры → сейчас',weeksHist:'Занятия по неделям',
+course:'Курс: метод мест',courseSub:'4 коротких урока. В исследовании 2017 года люди за 6 недель с этим приёмом стали запоминать более чем вдвое больше слов.',lesson:'Урок {n}',practice:'Практика',lessonDone:'Пройден',back:'Назад',lessonOk:'Урок пройден',lessonMore:'Для зачёта нужно 60% — попробуйте ещё раз',
+lociPlace:'Место {i} из {n}',lociTip:'Представьте предмет прямо здесь: огромным, движущимся, смешным',lociNext:'Дальше',lociRecall:'Что было здесь?',lociScore:'Вспомнили {n} из {m}',lociRoute:'Ваш маршрут',lociRouteGo:'Я запомнил',lociOrder:'Нажимайте места по порядку маршрута',
+ufFix:'Смотрите в центр',ufWhich:'Что было в центре?',ufWhere:'Где была звезда?',ufShow:'Показ: {ms} мс',car:'Машина',truck:'Грузовик',
+swOdd:'нечёт',swEven:'чёт',swLess:'меньше 5',swMore:'больше 5',swParity:'Чёт или нечёт?',swSize:'Больше или меньше 5?',
+sciTitle:'Что говорит наука',lvTitle:'Уровень',lvOf:'из {n}',lvAuto:'Подстраивать уровень по ходу игры',lvAutoSub:'После {n} верных ответов подряд уровень растёт, после ошибки — снижается. Выключите, чтобы всю игру пройти на выбранном уровне.',lvReached:'Лучший достигнутый уровень: {n}',lvHint:'Совет: выбирайте уровень, где получается примерно 3 ответа из 4, — не слишком легко и не слишком трудно.',lvChange:'Сменить уровень',bestScore:'Рекорд: {s}',played:'Сыграно: {n}',lvFixed:'фикс.',newG:'новое'},
+
+kz:{tagline:'есте сақтау мен ойша санау жаттықтырғышы',games:'Ойындар',progress:'Жетістіктер',science:'Ғылым',xpShort:'XP',dailyTitle:'Күннің жаттығуы',dailyNote:'3 ойын · шамамен 6 минут',start:'Бастау',again:'Тағы да',menu:'Ойындарға',puzzleTitle:'Күн жұмбағы',puzzleSub:'6×6 мини-судоку — барлығына бірдей',solve:'Шешу',solved:'{t} ішінде шешілді',copy:'Көшіру',copied:'Көшірілді',allGames:'Барлық ойындар',level:'дең.',round:'{n} раундтың {i}-сі',timeLeft:'{s} с қалды',score:'ұпай',remember:'Есте сақтаңыз',repeat:'Қайталаңыз',correct:'Дұрыс',wrong:'Қате',answer:'Жауабы: {a}',erase:'Өшіру',undo:'Болдырмау',reset:'Басынан',giveUp:'Берілемін',skip:'Өткізу',match:'Сәйкес',accuracy:'дәлдік',levelCh:'деңгей',best:'Жаңа рекорд!',great:'Керемет!',good:'Жақсы',grow:'Әлі де өсуге болады',reverse:'Керісінше теріңіз',typeIt:'Санды теріңіз',findPairs:'Жұптарды табыңыз',misses:'Қателер: {n}',whatChanged:'Не өзгерді?',nGo:'Ұяшықтарды бақылаңыз',nInfo:'N = {n}',stepOf:'{i} / {n}',accuracyIs:'Дәлдік {p}%',startWith:'Осы саннан бастаймыз',result:'Қанша шықты?',goal:'Мақсат',cantDo:'Болмайды: бүтін, теріс емес сан керек',notTarget:'Мақсат емес — қадамды болдырмаңыз',makeHint:'Сан → амал → сан',sec:'с',timeIs:'{s} с (норма {p} с)',find1:'1-ден бастаңыз',byInk:'Әріп түсін басыңыз',byWord:'Жазылған сөзді басыңыз',noTap:'Бұл жасыл дөңгелек емес',tooSlow:'Үлгермедіңіз',dupes:'Қайталау бар — қызыл ұяшықтарды табыңыз',solutionShown:'Шешімі көрсетілді',sdkHint:'Ұяшық пен санды таңдаңыз',makeWord:'Әріптерді ретімен басыңыз',tryAgain:'Бұл сөз емес — тағы байқап көріңіз',xpGain:'+{n} тәжірибе',nextG:'Келесі: {g}',trainDone:'Күннің жаттығуы аяқталды',trainRepeat:'Қайта өту',trainDoneToday:'Бүгін орындалды · апта: {g} сабақтың {n}-і',puzzleDone:'Күн жұмбағы шешілді',puzzleFail:'Болмады — ертең жаңасы болады',rank:'Дәреже',xpTotal:'жалпы тәжірибе',sessions:'ойын ойналды',tried:'ойын ашылды',rankNext:'«{r}» дәрежесіне дейін — {n} тәжірибе',rankMax:'Ең жоғары дәреже',week:'7 күндегі тәжірибе',skills:'Дағдылар мен деңгейлер',notYet:'—',
+footer:'Веб-нұсқа. Прогресс тек осы браузерде сақталады. Қазақша және ағылшынша мәтіндер — алдын ала аударма, ана тілінде сөйлейтін адамдардың тексеруі керек.',shareLine:'Зерде · Күн жұмбағы {d} · {t} ішінде шешілді',
+weekGoal:'Апта мақсаты',weekProg:'{g} сабақтың {n}-і',weekDone:'Апта мақсаты орындалды — демалыс та жаттығудың бөлігі',weekLeft:'Тағы {n} — жексенбіге дейін кез келген күні',weeksRow:'апта қатарынан мақсатпен',sessNote:'Күніне 3 ойын өткенде сабақ есептеледі. Бір күн өткізіп алу ештеңені жоймайды.',
+settings:'Баптаулар',language:'Тіл',sound:'Дыбыс',on:'Қосулы',off:'Өшірулі',calm:'Сабырлы режим',calmSub:'Көрсету мен жауапқа көбірек уақыт, ірі мәтін, уақытқа жарыстың орнына — раундтар',goalOpt:'аптасына {n} рет',goalOpt5:'аптасына {n} рет',goalHint:'52 зерттеудің шолуында аптасына 1–3 сабақ көп сабақтан кем пайда бермеген.',resetAll:'Прогресті тазарту',resetSure:'Тағы басыңыз — бәрі өшіріледі',resetDone:'Прогресс тазартылды',
+welcome:'Зердеге қош келдіңіз',welcomeText:'Есте сақтау, ойша санау, зейін мен жылдамдыққа арналған қысқа ойындар. Шынын айтсақ: жаттығу сіз жаттықтыратын дағдыны жақсартады — ойша санауды, есте сақтауды, реакцияны. «IQ көтеруді» уәде етпейміз.',pickGoal:'Аптасына неше сабақ ыңғайлы?',welcomeGo:'Бастайық',
+duelTitle:'Доспен жекпе-жек',duelSub:'Екеуіне бірдей тапсырма: шақыру жасап, кодты жіберіңіз де, ұпайларды салыстырыңыз.',duelGame:'Ойын',duelCreate:'Шақыру жасау',duelCode:'Достың коды',duelAccept:'Қабылдау',duelBad:'Код танылмады — мысалы: QS6-4821',duelLbl:'Жекпе-жек {c}',duelInfo:'Деңгей бекітілген, тапсырмалар бәріне бірдей',duelShare:'Зерде · жекпе-жек {c} · {g}: {s} ұпай, дәлдік {p}%. Көбірек жинай аласың ба? Кодты «Доспен жекпе-жек» бөліміне енгіз.',duelBest:'Осы код бойынша ең жақсы нәтижеңіз: {s}',
+growth:'Алғашқы ойыннан бергі өсу',growthHint:'алғашқы ойыннан кейінгі деңгей → қазір',weeksHist:'Апталар бойынша сабақтар',
+course:'Курс: орындар әдісі',courseSub:'4 қысқа сабақ. 2017 жылғы зерттеуде адамдар бұл тәсілмен 6 аптада екі еседен көп сөз есте сақтай бастады.',lesson:'{n}-сабақ',practice:'Жаттығу',lessonDone:'Өтілді',back:'Артқа',lessonOk:'Сабақ өтілді',lessonMore:'Сынақ үшін 60% керек — тағы байқап көріңіз',
+lociPlace:'{n} орынның {i}-сі',lociTip:'Затты дәл осы жерде елестетіңіз: үлкен, қозғалатын, күлкілі',lociNext:'Әрі қарай',lociRecall:'Мұнда не болды?',lociScore:'{m} заттың {n}-ін есте сақтадыңыз',lociRoute:'Сіздің бағытыңыз',lociRouteGo:'Есте сақтадым',lociOrder:'Орындарды бағыт ретімен басыңыз',
+ufFix:'Ортаға қараңыз',ufWhich:'Ортада не болды?',ufWhere:'Жұлдыз қайда болды?',ufShow:'Көрсету: {ms} мс',car:'Жеңіл көлік',truck:'Жүк көлігі',
+swOdd:'тақ',swEven:'жұп',swLess:'5-тен кіші',swMore:'5-тен үлкен',swParity:'Жұп па, тақ па?',swSize:'5-тен үлкен бе, кіші ме?',
+sciTitle:'Ғылым не дейді',lvTitle:'Деңгей',lvOf:'{n} ішінен',lvAuto:'Ойын барысында деңгейді бейімдеу',lvAutoSub:'Қатарынан {n} дұрыс жауаптан кейін деңгей өседі, қатеден кейін төмендейді. Бүкіл ойынды таңдалған деңгейде өту үшін өшіріңіз.',lvReached:'Жеткен ең жоғары деңгей: {n}',lvHint:'Кеңес: шамамен 4 жауаптың 3-і дұрыс шығатын деңгейді таңдаңыз — тым оңай да, тым қиын да емес.',lvChange:'Деңгейді өзгерту',bestScore:'Рекорд: {s}',played:'Ойналды: {n}',lvFixed:'бекітілген',newG:'жаңа'},
+
+en:{tagline:'memory & mental maths trainer',games:'Games',progress:'Progress',science:'Science',xpShort:'XP',dailyTitle:'Today’s workout',dailyNote:'3 games · about 6 minutes',start:'Start',again:'Play again',menu:'All games',puzzleTitle:'Daily puzzle',puzzleSub:'6×6 mini sudoku — the same for everyone',solve:'Solve',solved:'Solved in {t}',copy:'Copy',copied:'Copied',allGames:'All games',level:'lv.',round:'round {i} of {n}',timeLeft:'{s} s left',score:'score',remember:'Memorize',repeat:'Repeat',correct:'Correct',wrong:'Wrong',answer:'Answer: {a}',erase:'Erase',undo:'Undo',reset:'Restart',giveUp:'Give up',skip:'Skip',match:'Match',accuracy:'accuracy',levelCh:'level',best:'New record!',great:'Great!',good:'Good',grow:'Room to grow',reverse:'Type it backwards',typeIt:'Type the number',findPairs:'Find the pairs',misses:'Misses: {n}',whatChanged:'What changed?',nGo:'Watch the cells',nInfo:'N = {n}',stepOf:'{i} / {n}',accuracyIs:'Accuracy {p}%',startWith:'Start with this number',result:'What’s the result?',goal:'Target',cantDo:'Not allowed: the result must be a whole number ≥ 0',notTarget:'Not the target — undo a step',makeHint:'Number → operation → number',sec:'s',timeIs:'{s} s, par {p} s',find1:'Start with 1',byInk:'Tap the ink colour',byWord:'Tap what the word says',noTap:'That’s not the green circle',tooSlow:'Too slow',dupes:'There are repeats — find the red cells',solutionShown:'Solution shown',sdkHint:'Pick a cell, then a number',makeWord:'Tap the letters in order',tryAgain:'Not a word — one more try',xpGain:'+{n} XP',nextG:'Next: {g}',trainDone:'Today’s workout complete',trainRepeat:'Do it again',trainDoneToday:'Done today · week: {n} of {g}',puzzleDone:'Daily puzzle solved',puzzleFail:'Not this time — a new one tomorrow',rank:'Rank',xpTotal:'total XP',sessions:'games played',tried:'games tried',rankNext:'{n} XP to “{r}”',rankMax:'Top rank',week:'XP over 7 days',skills:'Skills and levels',notYet:'—',
+footer:'Web version. Progress is stored only in this browser. Kazakh and English texts are draft translations and need native-speaker review.',shareLine:'Zerde · Daily puzzle {d} · solved in {t}',
+weekGoal:'Weekly goal',weekProg:'{n} of {g} sessions',weekDone:'Weekly goal met — rest is part of training too',weekLeft:'{n} to go — any day before Sunday',weeksRow:'weeks in a row on goal',sessNote:'A session counts when you finish 3 games in a day. Missing a day doesn’t burn anything.',
+settings:'Settings',language:'Language',sound:'Sound',on:'On',off:'Off',calm:'Calm mode',calmSub:'More time to view and answer, larger text, rounds instead of races against the clock',goalOpt:'{n} times a week',goalOpt5:'{n} times a week',goalHint:'In a review of 52 studies, 1–3 sessions a week worked as well as more.',resetAll:'Reset progress',resetSure:'Tap again — everything will be erased',resetDone:'Progress reset',
+welcome:'Welcome to Zerde',welcomeText:'Short games for memory, mental maths, attention and speed. Honestly: training improves what you train — mental arithmetic, memorizing, reaction. We don’t promise to “raise your IQ”.',pickGoal:'How many sessions a week suit you?',welcomeGo:'Let’s go',
+duelTitle:'Challenge a friend',duelSub:'Identical tasks for both of you: create a challenge, send the code and compare scores.',duelGame:'Game',duelCreate:'Create challenge',duelCode:'Friend’s code',duelAccept:'Accept',duelBad:'Code not recognised — example: QS6-4821',duelLbl:'Challenge {c}',duelInfo:'Level is fixed, everyone gets the same tasks',duelShare:'Zerde · challenge {c} · {g}: {s} points, {p}% accuracy. Can you beat it? Enter the code under “Challenge a friend”.',duelBest:'Your best on this code: {s}',
+growth:'Growth since your first game',growthHint:'level after first game → now',weeksHist:'Sessions by week',
+course:'Course: method of loci',courseSub:'4 short lessons. In a 2017 study, people using this technique for 6 weeks more than doubled the number of words they could recall.',lesson:'Lesson {n}',practice:'Practice',lessonDone:'Done',back:'Back',lessonOk:'Lesson complete',lessonMore:'You need 60% to pass — try again',
+lociPlace:'Place {i} of {n}',lociTip:'Picture the object right here: huge, moving, ridiculous',lociNext:'Next',lociRecall:'What was here?',lociScore:'Recalled {n} of {m}',lociRoute:'Your route',lociRouteGo:'Got it',lociOrder:'Tap the places in route order',
+ufFix:'Look at the centre',ufWhich:'What was in the centre?',ufWhere:'Where was the star?',ufShow:'Shown for {ms} ms',car:'Car',truck:'Truck',
+swOdd:'odd',swEven:'even',swLess:'less than 5',swMore:'more than 5',swParity:'Odd or even?',swSize:'Less or more than 5?',
+sciTitle:'What the science says',lvTitle:'Level',lvOf:'of {n}',lvAuto:'Adjust the level as I play',lvAutoSub:'After {n} correct answers in a row the level goes up, after a mistake it goes down. Turn off to play the whole game at the chosen level.',lvReached:'Highest level reached: {n}',lvHint:'Tip: pick a level where you get about 3 answers in 4 right — not too easy, not too hard.',lvChange:'Change level',bestScore:'Best: {s}',played:'Played: {n}',lvFixed:'fixed',newG:'new'}};
+let lang='ru';
+const LANGS=['ru','kz','en'];
+const t=(k,v={})=>{let s=(T[lang]&&T[lang][k])??T.ru[k]??k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const L=o=>o[lang]||o.ru;
+const CAT={mem:{ru:'Память',kz:'Есте сақтау',en:'Memory'},math:{ru:'Счёт в уме',kz:'Ойша санау',en:'Mental maths'},att:{ru:'Внимание',kz:'Зейін',en:'Attention'},log:{ru:'Логика',kz:'Логика',en:'Logic'},spd:{ru:'Скорость',kz:'Жылдамдық',en:'Speed'},wrd:{ru:'Слова',kz:'Сөздер',en:'Words'}};
+const RANKS=[[0,{ru:'Новичок',kz:'Жаңа бастаушы',en:'Beginner'}],[300,{ru:'Ученик',kz:'Шәкірт',en:'Apprentice'}],[1000,{ru:'Практик',kz:'Тәжірибелі',en:'Practitioner'}],[2500,{ru:'Знаток',kz:'Білгір',en:'Expert'}],[5000,{ru:'Мастер',kz:'Шебер',en:'Master'}],[10000,{ru:'Гроссмейстер',kz:'Гроссмейстер',en:'Grandmaster'}]];
+
+/* ---------- хранение ---------- */
+const KEY='zerde-v1';
+const fresh=()=>({v:1,lang:'ru',mute:false,xp:0,lv:{},best:{},plays:{},days:{},trained:'',puzzle:{},goal:3,calm:false,onb:false,sess:{},first:{},course:{},duel:{},auto:{},top:{}});
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)S=Object.assign(fresh(),s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+lang=LANGS.includes(S.lang)?S.lang:'ru';
+/* неделя: пн–вс; занятие = день, когда пройдено 3+ игры */
+const monday=(d=new Date())=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const weekCount=m=>{let n=0;for(let i=0;i<7;i++){const d=new Date(m);d.setDate(d.getDate()+i);if((S.sess[dayKey(d)]||0)>=3)n++}return n};
+const weekNow=()=>weekCount(monday());
+const weeksRow=()=>{let m=monday(),n=0;if(weekCount(m)<S.goal)m.setDate(m.getDate()-7);while(weekCount(m)>=S.goal&&n<520){n++;m.setDate(m.getDate()-7)}return n};
+const K=()=>S.calm&&!(run&&run.duel)?1.6:1;
+
+/* ---------- звук ---------- */
+let ac=null;
+const tone=ok=>{if(S.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=ok?660:200;g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.2);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.22)}catch(e){}};
+const buzz=ok=>{try{if(!ok&&navigator.vibrate)navigator.vibrate(40)}catch(e){}};
+
+/* ---------- рисунки ---------- */
+const GLY={
+mem:'<rect x="4" y="4" width="11" height="11" rx="3"/><rect x="18.5" y="4" width="11" height="11" rx="3" opacity=".3"/><rect x="33" y="4" width="11" height="11" rx="3" opacity=".3"/><rect x="4" y="18.5" width="11" height="11" rx="3" opacity=".3"/><rect x="18.5" y="18.5" width="11" height="11" rx="3"/><rect x="33" y="18.5" width="11" height="11" rx="3" opacity=".3"/><rect x="4" y="33" width="11" height="11" rx="3" opacity=".3"/><rect x="18.5" y="33" width="11" height="11" rx="3" opacity=".3"/><rect x="33" y="33" width="11" height="11" rx="3"/>',
+math:'<path d="M14 6v18M5 15h18M29 30l12 12m0-12L29 42" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="35" cy="14" r="8" opacity=".3"/><rect x="5" y="31" width="18" height="11" rx="3" opacity=".3"/>',
+att:'<circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="10.5" fill="none" stroke="currentColor" stroke-width="4" opacity=".45"/><circle cx="24" cy="24" r="4.5"/>',
+log:'<rect x="4" y="4" width="18" height="18" rx="4"/><rect x="26" y="4" width="18" height="18" rx="4" opacity=".3"/><rect x="4" y="26" width="18" height="18" rx="4" opacity=".3"/><path d="M28 35l5 5 9-11" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>',
+spd:'<path d="M8 10l14 14L8 38M24 10l14 14-14 14" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>',
+wrd:'<rect x="3" y="8" width="21" height="27" rx="5"/><rect x="25" y="14" width="20" height="27" rx="5" opacity=".3"/><path d="M8.5 29l5-14 5 14M10.3 24h6.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'};
+const glyph=c=>`<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">${GLY[c]}</svg>`;
+const SH=['circle','square','triangle','diamond','star','hex','ring','cross','drop','moon'];
+const COL=['#7b5cff','#f07c12','#0a9b9b','#2f6bff','#e0306f','#2a9c47','#e5a800','#8a5a3c'];
+const shape=(s,c)=>{const p={circle:'<circle cx="50" cy="50" r="38"/>',square:'<rect x="14" y="14" width="72" height="72" rx="10"/>',triangle:'<path d="M50 10 92 86H8z"/>',diamond:'<path d="M50 6 94 50 50 94 6 50z"/>',star:'<path d="M50 6l12 28 30 3-23 20 7 30-26-16-26 16 7-30-23-20 30-3z"/>',hex:'<path d="M28 10h44l23 40-23 40H28L5 50z"/>',ring:`<circle cx="50" cy="50" r="31" fill="none" stroke="${c}" stroke-width="15"/>`,cross:'<path d="M37 8h26v29h29v26H63v29H37V63H8V37h29z"/>',drop:'<path d="M50 6C67 32 84 49 84 64a34 34 0 0 1-68 0C16 49 33 32 50 6z"/>',moon:'<path d="M62 8a42 42 0 1 0 30 64A33 33 0 1 1 62 8z"/>'}[s];return `<svg viewBox="0 0 100 100" fill="${c}" aria-hidden="true">${p}</svg>`};
+const ICON={on:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',off:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'};
+
+/* ---------- общие элементы игр ---------- */
+const stage=$('#stage'),msgEl=$('#pMsg');
+const msg=(s,cls='')=>{msgEl.textContent=s||'';msgEl.className='pmsg '+cls};
+function keypad(o){let v='';const disp=h('div','kdisp',' '),padEl=h('div','keypad');
+  const upd=()=>{disp.textContent=v||' ';o.change&&o.change(v)};
+  const press=k=>{if(k==='del')v=v.slice(0,-1);else if(k==='ok'){if(v)o.submit(v);return}else if(v.length<(o.max||12))v+=k;else return;upd();if(o.auto&&v.length>=o.max)o.submit(v)};
+  ['1','2','3','4','5','6','7','8','9','del','0','ok'].forEach(k=>{const b=h('button','key'+(k==='ok'?' kok':''),k==='del'?'⌫':k==='ok'?'OK':k);if(k==='del')b.setAttribute('aria-label',t('erase'));b.onclick=()=>press(k);padEl.append(b)});
+  return {disp,pad:padEl,press}}
+const kbd=kp=>e=>{if(/^\d$/.test(e.key)){kp.press(e.key);return true}if(e.key==='Backspace'){kp.press('del');return true}if(e.key==='Enter'){kp.press('ok');return true}};
+function choices(c,opts,ans){const box=h('div','choices');let used=false;
+  const go=i=>{if(used||!c.live())return;used=true;box.children[ans].classList.add('right');if(i!==ans)box.children[i].classList.add('wrongc');c.done(i===ans,i===ans?{}:{show:t('answer',{a:opts[ans]})})};
+  opts.forEach((x,i)=>{const b=h('button','choice',esc(x));b.onclick=()=>go(i);box.append(b)});
+  c.key(e=>{const n=+e.key;if(n>=1&&n<=opts.length){go(n-1);return true}});return box}
+const opts4=(ans,cands,step=1)=>{const o=[ans];for(const v of shuffle(cands)){const r=Math.round(v);if(r>0&&!o.includes(r)&&o.length<4)o.push(r)}let s=1;while(o.length<4){const r=ans+(s%2?1:-1)*Math.ceil(s/2)*step;if(r>0&&!o.includes(r))o.push(r);s++}return o};
+
+/* ---------- словари ---------- */
+const WL={ru:'снег луна окно поле море рыба река сова утро хлеб мост звук волк игра книга птица город школа слово зебра лампа ручка берег сахар пламя облако машина солнце дорога звезда остров письмо улыбка музыка яблоко память природа картина учитель телефон пингвин капуста черника задание решение страница мышление внимание праздник черепаха карандаш',
+kz:'бала өзен ауыл есік мұра ойын кітап орман жылқы сабақ ғалам теңіз балық құлын қалам оқушы көлік сурет мектеп достар жұлдыз қасқыр бүркіт терезе дәптер әуежай жаңбыр шекара кәмпит мұғалім ойыншық домбыра балапан сағыныш қарлығаш тәуелсіз бәйтерек кітапхана дастархан қызғалдақ',
+en:'frog milk desk fish jump king duck book cake hand bulb film gift hawk zinc apple house chair piano robot candy plant music light tiger water brain train rabbit pencil window rocket bridge market guitar monkey puzzle jungle butter spider picture balloon dolphin library rainbow pyramid blanket chicken compass diamond problem elephant mountain umbrella computer notebook question sandwich painting'};
+const WORDS={};for(const k in WL){const by={},all=new Set(WL[k].split(' '));all.forEach(w=>(by[w.length]=by[w.length]||[]).push(w));WORDS[k]={by,all}}
+
+/* ---------- судоку: решатель ---------- */
+function countSol(p,n,bh,bw,lim=2){let cnt=0;const a=p.map(r=>r.slice());
+  const okv=(r,c,v)=>{for(let i=0;i<n;i++)if(a[r][i]===v||a[i][c]===v)return false;const r0=r-r%bh,c0=c-c%bw;for(let i=0;i<bh;i++)for(let j=0;j<bw;j++)if(a[r0+i][c0+j]===v)return false;return true};
+  const rec=()=>{for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(!a[r][c]){for(let v=1;v<=n;v++)if(okv(r,c,v)){a[r][c]=v;rec();a[r][c]=0;if(cnt>=lim)return}return}cnt++};
+  rec();return cnt}
+
+/* ---------- игры ---------- */
+const G={
+corsi:{cat:'mem',max:20,rounds:8,name:{ru:'Последовательность клеток',kz:'Ұяшықтар тізбегі',en:'Block sequence'},rule:{ru:'Клетки загораются по очереди — нажмите их в том же порядке.',kz:'Ұяшықтар кезекпен жанады — оларды сол ретпен басыңыз.',en:'Cells light up one by one — tap them in the same order.'},
+ play(c,lv){const n=lv<=5?3:lv<=12?4:5,len=2+Math.ceil(lv/2),sp=Math.max(380,780-lv*20)*K(),cells=n*n,seq=[];
+  while(seq.length<len){const x=ri(0,cells-1);if(!seq.includes(x))seq.push(x)}
+  const grid=h('div','grid');grid.style.setProperty('--n',n);
+  const bs=[...Array(cells)].map(()=>{const b=h('button','cell');b.disabled=true;grid.append(b);return b});
+  stage.append(grid);c.msg(t('remember'));
+  const flash=(b,cls,ms)=>{b.classList.add(cls);setTimeout(()=>b.classList.remove(cls),ms)};
+  let i=0,k=0;
+  c.after(700,function show(){if(i<seq.length){flash(bs[seq[i]],'on',sp*.7);i++;c.after(sp,show)}else{c.msg(t('repeat'));bs.forEach(b=>b.disabled=false)}});
+  bs.forEach((b,idx)=>b.onclick=()=>{if(!c.live())return;
+   if(idx===seq[k]){flash(b,'on',220);k++;if(k===seq.length){bs.forEach(x=>x.disabled=true);c.done(true)}}
+   else{b.classList.add('miss');bs.forEach(x=>x.disabled=true);seq.slice(k).forEach((s,j)=>setTimeout(()=>flash(bs[s],'hint',500),300+j*300));c.done(false,{show:t('wrong'),wait:1300+(seq.length-k)*300})}})}},
+
+digits:{cat:'mem',max:24,rounds:8,name:{ru:'Числовой ряд',kz:'Сандар қатары',en:'Digit span'},rule:{ru:'Запомните число и введите его. На высоких уровнях — задом наперёд.',kz:'Санды есте сақтап, теріңіз. Жоғары деңгейлерде — керісінше.',en:'Memorize the number and type it. At higher levels — backwards.'},
+ play(c,lv){const len=2+Math.ceil(lv/2);let s=String(ri(1,9));while(s.length<len)s+=ri(0,9);
+  const rev=lv>=8&&rnd()<.4,want=rev?[...s].reverse().join(''):s;
+  const big=h('div','bignum',s.replace(/(\d{3})(?=\d)/g,'$1 '));stage.append(big);c.msg(t('remember'));
+  c.after(Math.max(len*320,900+len*420-lv*15)*K(),()=>{big.remove();c.msg(rev?t('reverse'):t('typeIt'),rev?'bad':'');
+   const kp=keypad({max:len,auto:true,submit:v=>c.done(v===want,v===want?{}:{show:t('answer',{a:want})})});
+   stage.append(kp.disp,kp.pad);c.key(kbd(kp))})}},
+
+pairs:{cat:'mem',max:16,rounds:4,name:{ru:'Пары',kz:'Жұптар',en:'Pairs'},rule:{ru:'Откройте все пары одинаковых карточек, ошибаясь как можно реже.',kz:'Бірдей карточкалардың барлық жұбын табыңыз, қатені аз жіберіңіз.',en:'Find all matching pairs with as few misses as possible.'},
+ play(c,lv){const np=Math.min(10,2+Math.ceil(lv/2));
+  const syms=shuffle(SH.map((s,i)=>[s,COL[i%COL.length]])).slice(0,np),deck=shuffle([...syms,...syms]);
+  const cols=np<=3?3:np<=6?4:5,grid=h('div','grid');grid.style.setProperty('--n',cols);
+  let open=[],found=0,miss=0,lock=true;const allow=np+Math.floor(np/2);
+  const cards=deck.map((sy,i)=>{const b=h('button','pc','<span class="face">'+shape(sy[0],sy[1])+'</span>');b.onclick=()=>flip(i);grid.append(b);return b});
+  stage.append(grid);
+  const flip=i=>{const b=cards[i];if(lock||b.classList.contains('up')||!c.live())return;b.classList.add('up');open.push(i);
+   if(open.length===2){const[a,z]=open;open=[];
+    if(deck[a][0]===deck[z][0]){cards[a].classList.add('got');cards[z].classList.add('got');found++;if(found===np)c.done(miss<=allow,{show:t('misses',{n:miss}),wait:1300})}
+    else{miss++;lock=true;c.msg(t('misses',{n:miss}));c.after(750,()=>{cards[a].classList.remove('up');cards[z].classList.remove('up');lock=false})}}};
+  const prev=Math.max(0,2600-lv*170)*K();
+  if(prev){cards.forEach(b=>b.classList.add('up'));c.msg(t('remember'));c.after(prev,()=>{cards.forEach(b=>b.classList.remove('up'));lock=false;c.msg(t('findPairs'))})}else{lock=false;c.msg(t('findPairs'))}}},
+
+changed:{cat:'mem',max:20,rounds:8,name:{ru:'Что изменилось',kz:'Не өзгерді',en:'What changed'},rule:{ru:'Запомните фигуры, потом найдите ту, что изменилась.',kz:'Пішіндерді есте сақтап, өзгергенін табыңыз.',en:'Memorize the shapes, then find the one that changed.'},
+ play(c,lv){const n=Math.min(14,2+Math.ceil(lv/1.6)),cols=n<=4?3:n<=9?4:5,rows=Math.ceil((n+(lv>6?2:1))/cols);
+  const slots=shuffle([...Array(cols*rows).keys()]).slice(0,n),items=slots.map(()=>[pick(SH),pick(COL)]);
+  const grid=h('div','grid');grid.style.setProperty('--n',cols);
+  const bs=[...Array(cols*rows)].map(()=>{const b=h('button','cell');b.disabled=true;grid.append(b);return b});
+  const draw=arr=>slots.forEach((s,i)=>bs[s].innerHTML=shape(arr[i][0],arr[i][1]));
+  draw(items);stage.append(grid);c.msg(t('remember'));
+  const j=ri(0,n-1),ch=items.map(x=>x.slice());
+  if(rnd()<.5)ch[j][1]=pick(COL.filter(x=>x!==items[j][1]));else ch[j][0]=pick(SH.filter(x=>x!==items[j][0]));
+  c.after(Math.max(1500,3600-lv*100)*K(),()=>{bs.forEach(b=>b.innerHTML='');c.msg('…');
+   c.after(600,()=>{draw(ch);c.msg(t('whatChanged'));
+    slots.forEach((s,i)=>{bs[s].disabled=false;bs[s].onclick=()=>{if(!c.live())return;bs[slots[j]].classList.add('right');if(i!==j)bs[s].classList.add('miss');c.done(i===j,{wait:1200})}})})})}},
+
+nback:{cat:'mem',max:21,rounds:3,name:{ru:'N шагов назад',kz:'N қадам артқа',en:'N-back'},rule:{ru:'Жмите «Совпадает», если клетка та же, что была N шагов назад.',kz:'Ұяшық N қадам бұрынғымен бірдей болса, «Сәйкес» басыңыз.',en:'Tap “Match” if the cell is the same as N steps ago.'},
+ play(c,lv){const N=lv<=7?1:lv<=14?2:3,step=(2500-((lv-1)%7)*150)*K(),len=14+N,seq=[];
+  for(let i=0;i<len;i++){if(i>=N&&rnd()<.33)seq.push(seq[i-N]);else{let x;do x=ri(0,8);while(i>=N&&x===seq[i-N]);seq.push(x)}}
+  const grid=h('div','grid');grid.style.setProperty('--n',3);grid.style.width='min(100%,300px)';
+  const bs=[...Array(9)].map(()=>{const b=h('div','cell');grid.append(b);return b});
+  const btn=h('button','big wide',t('match'));
+  stage.append(h('p','nbinfo',t('nInfo',{n:N})),grid,btn);
+  let i=-1,pressed=false,good=0;
+  const press=()=>{if(i<N||pressed||!c.live())return;pressed=true;btn.classList.add(seq[i]===seq[i-N]?'okb':'badb')};
+  btn.onclick=press;c.key(e=>{if(e.key===' '||e.key==='Enter'){press();return true}});
+  c.msg(t('nGo'));
+  c.after(900,function stepF(){if(i>=N&&(seq[i]===seq[i-N])===pressed)good++;i++;pressed=false;btn.classList.remove('okb','badb');
+   if(i>=len){const acc=good/(len-N);c.done(acc>=.8,{show:t('accuracyIs',{p:Math.round(acc*100)}),wait:1600});return}
+   const b=bs[seq[i]];b.classList.add('on');c.after(600,()=>b.classList.remove('on'));c.msg(t('stepOf',{i:i+1,n:len}));c.after(step,stepF)})}},
+
+chain:{cat:'math',max:24,rounds:6,name:{ru:'Цепочка счёта',kz:'Санау тізбегі',en:'Mental chain'},rule:{ru:'Считайте в уме шаг за шагом и введите итог.',kz:'Қадам бойынша ойша санап, қорытындыны теріңіз.',en:'Calculate step by step in your head and enter the result.'},
+ gen(lv){const steps=2+Math.ceil(lv/3),am=lv<6?9:lv<13?19:39;let v=ri(2,lv<6?9:lv<13?20:50);const start=v,ops=[];
+  for(let k=0;k<steps;k++){const cs=[['+',ri(1,am)]];if(v>2)cs.push(['−',ri(1,Math.min(v-1,am))]);
+   if(lv>=6&&v<=(lv<13?30:60))cs.push(['×',ri(2,lv<13?3:5)]);
+   if(lv>=6){const ds=[2,3,4,5].filter(d=>d<=(lv<13?3:5)&&v%d===0);if(ds.length)cs.push(['÷',pick(ds)])}
+   const[o,x]=pick(cs);v=o==='+'?v+x:o==='−'?v-x:o==='×'?v*x:v/x;ops.push(o+x)}
+  return {start,ops,ans:v}},
+ play(c,lv){const q=this.gen(lv),big=h('div','bignum',String(q.start));stage.append(big);c.msg(t('startWith'));
+  const sp=Math.max(900,2100-lv*50)*K();let i=0;
+  c.after(sp,function f(){if(i<q.ops.length){big.textContent=q.ops[i];big.classList.remove('pop');void big.offsetWidth;big.classList.add('pop');c.msg(t('stepOf',{i:i+1,n:q.ops.length}));i++;c.after(sp,f)}
+   else{big.textContent='= ?';c.msg(t('result'));const kp=keypad({max:5,submit:v=>{const ok=+v===q.ans;c.done(ok,ok?{}:{show:t('answer',{a:q.ans})})}});stage.append(kp.disp,kp.pad);c.key(kbd(kp))}})}},
+
+speed:{cat:'math',max:24,time:45,up:3,gap:250,name:{ru:'Быстрые примеры',kz:'Жылдам мысалдар',en:'Quick sums'},rule:{ru:'Решите как можно больше примеров за 45 секунд.',kz:'45 секундта мүмкіндігінше көп мысал шығарыңыз.',en:'Solve as many problems as you can in 45 seconds.'},
+ gen(lv){let a,b,o;const tier=Math.ceil(lv/4);
+  if(tier===1){o=pick(['+','+','−']);a=ri(1,9);b=ri(1,9)}
+  else if(tier===2){o=pick(['+','−']);a=ri(5,20);b=ri(2,12)}
+  else if(tier===3){o='×';a=ri(2,9);b=ri(2,9)}
+  else if(tier===4){o=pick(['+','−','×']);if(o==='×'){a=ri(3,12);b=ri(3,9)}else{a=ri(15,99);b=ri(11,59)}}
+  else if(tier===5){o=pick(['×','÷','+','−']);if(o==='÷'){b=ri(3,12);a=b*ri(3,12)}else if(o==='×'){a=ri(11,19);b=ri(3,9)}else{a=ri(100,499);b=ri(25,199)}}
+  else{o=pick(['×','÷']);if(o==='÷'){b=ri(6,19);a=b*ri(6,19)}else{a=ri(12,39);b=ri(4,12)}}
+  if(o==='−'&&b>a)[a,b]=[b,a];
+  return {q:`${a} ${o} ${b}`,ans:o==='+'?a+b:o==='−'?a-b:o==='×'?a*b:a/b}},
+ play(c,lv){const q=this.gen(lv),A=String(q.ans);stage.append(h('div','bignum',q.q+' ='));
+  const kp=keypad({max:A.length+1,change:v=>{if(v===A)c.done(true,{quiet:true});else if(v.length>=A.length)c.done(false,{show:t('answer',{a:A}),wait:800})},submit:v=>c.done(v===A,{show:v===A?null:t('answer',{a:A}),wait:800})});
+  stage.append(kp.disp,kp.pad);c.key(kbd(kp))}},
+
+make:{cat:'math',max:20,rounds:5,name:{ru:'Собери число',kz:'Санды құра',en:'Make the number'},rule:{ru:'Используйте все числа и действия, чтобы получить цель.',kz:'Мақсатқа жету үшін барлық санды және амалдарды қолданыңыз.',en:'Use all numbers and operations to hit the target.'},
+ opsFor:lv=>lv<=3?['+','−']:lv<=9?['+','−','×']:['+','−','×','÷'],
+ gen(lv){const cnt=lv<=5?3:lv<=14?4:5,ops=this.opsFor(lv);
+  for(let k=0;k<500;k++){const nums=[...Array(cnt)].map(()=>ri(1,lv<=9?9:12));let pool=nums.map(v=>({v}));const steps=[];
+   while(pool.length>1){pool=shuffle(pool);const A=pool.pop(),B=pool.pop();
+    const ok=ops.filter(o=>o==='+'||(o==='−'&&A.v>B.v)||(o==='×'&&A.v>1&&B.v>1&&A.v*B.v<=150)||(o==='÷'&&B.v>1&&A.v%B.v===0));
+    const o=pick(ok),v=o==='+'?A.v+B.v:o==='−'?A.v-B.v:o==='×'?A.v*B.v:A.v/B.v;steps.push(`${A.v} ${o} ${B.v} = ${v}`);pool.push({v})}
+   const target=pool[0].v;if(target<2||target>200||nums.includes(target))continue;return {nums,target,steps}}
+  return {nums:[2,3,4],target:14,steps:['3 × 4 = 12','12 + 2 = 14']}},
+ play(c,lv){const q=this.gen(lv),opList=this.opsFor(lv);
+  const tiles=h('div','tiles'),opsBar=h('div','ops'),tools=h('div','tools');
+  stage.append(h('div','target',`<span>${esc(t('goal'))}</span><b>${q.target}</b>`),tiles,opsBar,tools);
+  let st=q.nums.map((v,i)=>({v,id:i})),hist=[],sel=null,op=null,uid=100;
+  const draw=()=>{tiles.innerHTML='';st.forEach(x=>{const b=h('button','tile'+(sel===x.id?' sel':''),String(x.v));b.onclick=()=>tap(x.id);tiles.append(b)});[...opsBar.children].forEach(b=>b.classList.toggle('sel',b.dataset.o===op))};
+  opList.forEach(o=>{const b=h('button','opb',o);b.dataset.o=o;b.onclick=()=>{if(sel!=null){op=o;draw()}};opsBar.append(b)});
+  const tap=id=>{if(!c.live())return;
+   if(sel==null||op==null||id===sel){sel=sel===id?null:id;op=null;draw();return}
+   const A=st.find(x=>x.id===sel),B=st.find(x=>x.id===id);
+   const v=op==='+'?A.v+B.v:op==='−'?A.v-B.v:op==='×'?A.v*B.v:(B.v&&A.v%B.v===0?A.v/B.v:NaN);
+   if(!Number.isFinite(v)||v<0){c.msg(t('cantDo'),'bad');tiles.classList.remove('shake');void tiles.offsetWidth;tiles.classList.add('shake');return}
+   hist.push(st);const nw={v,id:uid++};st=st.filter(x=>x!==A&&x!==B).concat(nw);sel=st.length>1?nw.id:null;op=null;draw();c.msg('');
+   if(st.length===1){if(v===q.target)c.done(true,{wait:900});else c.msg(t('notTarget'),'bad')}};
+  const bu=h('button','ghost',t('undo'));bu.onclick=()=>{if(hist.length){st=hist.pop();sel=null;op=null;draw();c.msg('')}};
+  const br=h('button','ghost',t('reset'));br.onclick=()=>{if(hist.length){st=hist[0];hist=[];sel=null;op=null;draw();c.msg('')}};
+  const bg=h('button','ghost',t('giveUp'));bg.onclick=()=>c.done(false,{show:q.steps.join(';  '),wait:3500});
+  tools.append(bu,br,bg);draw();c.msg(t('makeHint'))}},
+
+pct:{cat:'math',max:20,rounds:8,name:{ru:'Скидки и проценты',kz:'Жеңілдіктер мен пайыздар',en:'Discounts & percents'},rule:{ru:'Задачи из жизни: скидки, чаевые, рост цен. Выберите ответ.',kz:'Өмірлік есептер: жеңілдік, шайпұл, баға өсімі. Жауапты таңдаңыз.',en:'Everyday problems: discounts, tips, price rises. Pick the answer.'},
+ gen(lv){const P=lv<5?[10,20,25,50]:lv<11?[10,20,25,50,5,15,30,40,75]:[5,15,30,40,75,12,35,45,8,60];
+  const types=['a'];if(lv>=3)types.push('b');if(lv>=6)types.push('c');if(lv>=9)types.push('d');if(lv>=12)types.push('e');if(lv>=15)types.push('f');
+  const Q=f=>({ru:f('ru',v=>money(v,'ru')),kz:f('kz',v=>money(v,'kz')),en:f('en',v=>money(v,'en'))});
+  for(let k=0;k<400;k++){const ty=rnd()<.5?types[types.length-1]:pick(types),p=pick(P),x=ri(3,lv<8?60:200)*100;let q,ans,cands,unit='m';
+   if(ty==='a'){ans=x*p/100;unit='';q=Q(l=>({ru:`Сколько будет ${p}% от ${fmt(x,l)}?`,kz:`${fmt(x,l)} санының ${p} пайызы қанша?`,en:`What is ${p}% of ${fmt(x,l)}?`})[l]);cands=[x*p/10,ans*2,ans/2,ans+x/10,x-ans]}
+   else if(ty==='b'){ans=x-x*p/100;q=Q((l,M)=>({ru:`Товар стоит ${M(x)}, скидка ${p}%. Сколько заплатите?`,kz:`Тауар бағасы ${M(x)}, жеңілдік ${p}%. Қанша төлейсіз?`,en:`An item costs ${M(x)} with ${p}% off. How much do you pay?`})[l]);cands=[x*p/100,x-p*10,ans+x/10,ans-x/20,x-x*p/50]}
+   else if(ty==='c'){const p=pick([5,10,15,20]);ans=x+x*p/100;q=Q((l,M)=>({ru:`Счёт в кафе — ${M(x)}, чаевые ${p}%. Сколько всего?`,kz:`Кафедегі шот — ${M(x)}, шайпұл ${p}%. Барлығы қанша?`,en:`The café bill is ${M(x)}, plus a ${p}% tip. What’s the total?`})[l]);cands=[x*p/100,x+p*10,ans+x/20,ans-x/10,x+x*p/50]}
+   else if(ty==='d'){const y=x+x*p/100;ans=p;unit='%';q=Q((l,M)=>({ru:`Было ${M(x)}, стало ${M(y)}. На сколько процентов подорожало?`,kz:`Бағасы ${M(x)} еді, ${M(y)} болды. Неше пайызға қымбаттады?`,en:`The price went from ${M(x)} to ${M(y)}. By what percent did it rise?`})[l]);cands=[(y-x)/y*100,p+5,p-5,p*2,p/2,p+10]}
+   else if(ty==='e'){if(p>=60)continue;const y=x*(100-p)/100;if(!Number.isInteger(y))continue;ans=x;q=Q((l,M)=>({ru:`После скидки ${p}% вещь стоит ${M(y)}. Какой была цена?`,kz:`${p}% жеңілдіктен кейін зат ${M(y)} тұрады. Бастапқы бағасы қандай еді?`,en:`After a ${p}% discount an item costs ${M(y)}. What was the original price?`})[l]);cands=[y+y*p/100,y+p*100,x+x/10,x-x/10,y*2]}
+   else{const p2=pick([5,10,20]),y1=x*(100-p)/100,y=y1*(100-p2)/100;if(!Number.isInteger(y1)||!Number.isInteger(y))continue;ans=y;q=Q((l,M)=>({ru:`Товар за ${M(x)}: скидка ${p}%, потом ещё ${p2}% на кассе. Итоговая цена?`,kz:`Тауар ${M(x)}: алдымен ${p}%, сосын кассада тағы ${p2}% жеңілдік. Соңғы бағасы қанша?`,en:`An item for ${M(x)}: ${p}% off, then another ${p2}% off at the till. Final price?`})[l]);cands=[x*(100-p-p2)/100,y1,y-x/20,y+x/20,x-x*p/100]}
+   if(!Number.isInteger(ans)||ans<=0)continue;
+   const o=shuffle(opts4(ans,cands,unit==='%'?5:Math.max(10,Math.round(ans/100)*10)));
+   return {q,opts:o.map(v=>unit==='%'?v+'%':unit==='m'?money(v):fmt(v)),ans:o.indexOf(ans)}}
+  return {q:{ru:'Сколько будет 10% от 500?',kz:'500 санының 10 пайызы қанша?',en:'What is 10% of 500?'},opts:['50','5','100','25'],ans:0}},
+ play(c,lv){const q=this.gen(lv);stage.append(h('p','qtext',esc(L(q.q))),choices(c,q.opts,q.ans))}},
+
+schulte:{cat:'att',max:20,rounds:3,name:{ru:'Таблица Шульте',kz:'Шульте кестесі',en:'Schulte table'},rule:{ru:'Нажимайте числа по порядку от 1 — быстрее нормы времени.',kz:'Сандарды 1-ден бастап ретімен басыңыз — уақыт нормасынан жылдам.',en:'Tap the numbers in order from 1 — beat the par time.'},
+ play(c,lv){const n=lv<=3?3:lv<=9?4:5,N=n*n,mix=lv>=17,par=N*(Math.max(.8,1.9-lv*.06)+(mix?.6:0))*K();
+  let nums=shuffle([...Array(N)].map((_,i)=>i+1)),want=1;const t0=performance.now();
+  const grid=h('div','grid');grid.style.setProperty('--n',n);const clk=h('p','clock');
+  const draw=()=>{grid.innerHTML='';nums.forEach(v=>{const b=h('button','cell num'+(v<want?' done':''),String(v));b.onclick=()=>tap(v,b);grid.append(b)})};
+  const tap=(v,b)=>{if(!c.live())return;
+   if(v===want){want++;if(mix&&want<=N){nums=shuffle(nums);draw()}else b.classList.add('done');
+    if(want>N){const s=(performance.now()-t0)/1000;c.done(s<=par,{show:t('timeIs',{s:s.toFixed(1),p:Math.round(par)}),wait:1600})}}
+   else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}};
+  stage.append(clk,grid);draw();c.msg(t('find1'));
+  const upd=()=>{clk.textContent=`${((performance.now()-t0)/1000).toFixed(1)} / ${Math.round(par)} ${t('sec')}`};upd();c.every(100,upd)}},
+
+stroop:{cat:'att',max:20,time:45,up:3,gap:220,name:{ru:'Цвет и слово',kz:'Түс пен сөз',en:'Colour & word'},rule:{ru:'Жмите цвет, которым написано слово, а не цвет из самого слова.',kz:'Сөздің мағынасын емес, жазылған түсін басыңыз.',en:'Tap the colour of the ink, not the colour the word names.'},
+ C:[['#e0303a',{ru:'красный',kz:'қызыл',en:'red'}],['#2f6bff',{ru:'синий',kz:'көк',en:'blue'}],['#1f9d4c',{ru:'зелёный',kz:'жасыл',en:'green'}],['#e5a800',{ru:'жёлтый',kz:'сары',en:'yellow'}],['#8a4dff',{ru:'фиолетовый',kz:'күлгін',en:'purple'}],['#ff7a1a',{ru:'оранжевый',kz:'қызғылт сары',en:'orange'}]],
+ play(c,lv){const set=this.C.slice(0,lv<8?4:lv<14?5:6),word=pick(set),cong=rnd()<Math.max(.1,.45-lv*.03),ink=cong?word:pick(set.filter(x=>x!==word));
+  const flip=lv>=12&&rnd()<.35,ans=flip?word:ink,order=lv>=6?shuffle(set):set;
+  const w=h('div','sword',esc(L(word[1])));w.style.color=ink[0];
+  const box=h('div','swatches');box.style.gridTemplateColumns=`repeat(${set.length===4?2:3},minmax(0,1fr))`;order.forEach(x=>{const b=h('button','sw');b.style.background=x[0];b.setAttribute('aria-label',L(x[1]));b.onclick=()=>c.done(x===ans,{quiet:true});box.append(b)});
+  stage.append(h('div','cue'+(flip?' flip':''),flip?t('byWord'):t('byInk')),w,box);
+  c.key(e=>{const i=+e.key-1;if(i>=0&&i<order.length){c.done(order[i]===ans,{quiet:true});return true}})}},
+
+gonogo:{cat:'att',max:20,time:40,up:3,gap:200,name:{ru:'Жми — не жми',kz:'Бас — баспа',en:'Go / no-go'},rule:{ru:'Нажимайте только на зелёный круг. На всё остальное — не нажимайте.',kz:'Тек жасыл дөңгелекті басыңыз. Қалғанын баспаңыз.',en:'Tap only the green circle. Don’t tap anything else.'},
+ play(c,lv){const dis=lv<5?[['square','#e0303a'],['triangle','#2f6bff']]:lv<12?[['square','#1f9d4c'],['circle','#e0303a'],['triangle','#2f6bff']]:[['circle','#e0303a'],['circle','#0a9b9b'],['ring','#1f9d4c'],['hex','#1f9d4c']];
+  const go=rnd()<.65,s=go?['circle','#1f9d4c']:pick(dis),dur=Math.max(450,1150-lv*35)*K();
+  const p=h('button','gopad',shape(s[0],s[1]));p.setAttribute('aria-label',t('match'));stage.append(p);let hit=false;
+  const tap=()=>{if(hit||!c.live())return;hit=true;c.done(go,{quiet:true,show:go?null:t('noTap'),wait:500})};
+  p.onclick=tap;c.key(e=>{if(e.key===' '||e.key==='Enter'){tap();return true}});
+  c.after(dur,()=>c.done(!go,{quiet:true,show:go?t('tooSlow'):null,wait:go?500:null}))}},
+
+seq:{cat:'log',max:20,rounds:8,name:{ru:'Закономерности',kz:'Заңдылықтар',en:'Patterns'},rule:{ru:'Найдите следующее число в ряду.',kz:'Қатардағы келесі санды табыңыз.',en:'Find the next number in the sequence.'},
+ gen(lv){const TY=[['ar',1],['ar2',3],['geo',5],['alt',7],['inc',9],['sq',11],['fib',13],['lin',15],['mix',17]];
+  const av=TY.filter(x=>x[1]<=lv).map(x=>x[0]),ty=rnd()<.5?av[av.length-1]:pick(av);let s=[];
+  if(ty==='ar'){const a=ri(1,20),d=ri(2,6);for(let i=0;i<6;i++)s.push(a+i*d)}
+  else if(ty==='ar2'){const a=ri(50,99),d=ri(3,9);for(let i=0;i<6;i++)s.push(a-i*d)}
+  else if(ty==='geo'){const a=ri(1,5),r=ri(2,3);for(let i=0;i<6;i++)s.push(a*r**i)}
+  else if(ty==='alt'){const a=ri(1,10),b=ri(30,50),d1=ri(2,5),d2=ri(1,4);s=[a,b,a+d1,b-d2,a+2*d1,b-2*d2]}
+  else if(ty==='inc'){let v=ri(1,10);const d=ri(1,3);for(let i=0;i<6;i++){s.push(v);v+=d+i}}
+  else if(ty==='sq'){const k=ri(1,6),off=pick([0,0,1,-1]);for(let i=0;i<6;i++)s.push((k+i)**2+off);if(s[0]<1)s=s.map(x=>x+1)}
+  else if(ty==='fib'){const a=ri(1,5),b=ri(a,8);s=[a,b];while(s.length<6)s.push(s[s.length-1]+s[s.length-2])}
+  else if(ty==='lin'){const c0=pick([1,-1,2,3]);let v=ri(c0<0?3:1,5);for(let i=0;i<6;i++){s.push(v);v=v*2+c0}}
+  else{const p=ri(2,6);let v=ri(1,6);for(let i=0;i<6;i++){s.push(v);v=i%2?v*2:v+p}}
+  const ans=s.pop(),d=s[4]-s[3];
+  const o=shuffle(opts4(ans,[ans+1,ans-1,ans+d,ans-d,s[4]+d,ans+2,ans-2,ans*2],1));
+  return {shown:s,opts:o.map(String),ans:o.indexOf(ans)}},
+ play(c,lv){const q=this.gen(lv);stage.append(h('div','seqrow',q.shown.map(v=>`<span>${v}</span>`).join('')+'<span class="qm">?</span>'),choices(c,q.opts,q.ans))}},
+
+sudoku:{cat:'log',max:16,rounds:2,dailyLv:12,name:{ru:'Мини-судоку',kz:'Мини-судоку',en:'Mini sudoku'},rule:{ru:'В каждой строке, столбце и блоке числа не повторяются.',kz:'Әр жолда, бағанда және блокта сандар қайталанбайды.',en:'No number repeats in any row, column or box.'},
+ gen(lv,daily){const bh=2,bw=lv>8?3:2,n=bh*bw;
+  const base=[...Array(n)].map((_,r)=>[...Array(n)].map((_,c)=>(bw*(r%bh)+Math.floor(r/bh)+c)%n));
+  const perm=shuffle([...Array(n).keys()]);
+  const rows=shuffle([...Array(n/bh).keys()]).flatMap(b=>shuffle([...Array(bh).keys()]).map(i=>b*bh+i));
+  const cols=shuffle([...Array(n/bw).keys()]).flatMap(s=>shuffle([...Array(bw).keys()]).map(i=>s*bw+i));
+  const sol=rows.map(r=>cols.map(c=>perm[base[r][c]]+1));
+  const holes=daily?18:n===6?Math.min(22,14+(lv-9)):Math.min(10,5+Math.ceil(lv/2));
+  const puz=sol.map(r=>r.slice());let removed=0;
+  for(const idx of shuffle([...Array(n*n).keys()])){if(removed>=holes)break;const r=Math.floor(idx/n),c=idx%n,keep=puz[r][c];puz[r][c]=0;if(countSol(puz,n,bh,bw)===1)removed++;else puz[r][c]=keep}
+  return {n,bh,bw,sol,puz}},
+ play(c,lv){const{n,bh,bw,sol,puz}=this.gen(lv,c.daily),a=puz.map(r=>r.slice());let sel=null;
+  const grid=h('div','sdk');grid.style.setProperty('--n',n);const cells=[];
+  for(let r=0;r<n;r++)for(let col=0;col<n;col++){const b=h('button',[(col+1)%bw===0&&col<n-1?'br':'',(r+1)%bh===0&&r<n-1?'bb':''].join(' ').trim());if(puz[r][col])b.disabled=true;b.onclick=()=>{sel=[r,col];draw()};grid.append(b);cells.push(b)}
+  const conflicts=()=>{const bad=new Set();for(let r=0;r<n;r++)for(let col=0;col<n;col++){const v=a[r][col];if(!v)continue;
+    for(let i=0;i<n;i++){if(i!==col&&a[r][i]===v)bad.add(r*n+col);if(i!==r&&a[i][col]===v)bad.add(r*n+col)}
+    const r0=r-r%bh,c0=col-col%bw;for(let i=0;i<bh;i++)for(let j=0;j<bw;j++){const rr=r0+i,cc=c0+j;if((rr!==r||cc!==col)&&a[rr][cc]===v)bad.add(r*n+col)}}return bad};
+  const draw=()=>{const bad=conflicts();cells.forEach((b,i)=>{const r=Math.floor(i/n),col=i%n;b.textContent=a[r][col]||'';b.classList.toggle('us',!puz[r][col]&&!!a[r][col]);b.classList.toggle('sl',!!sel&&sel[0]===r&&sel[1]===col);b.classList.toggle('cf',bad.has(i)&&!puz[r][col])});return bad};
+  const put=v=>{if(!sel||!c.live())return;a[sel[0]][sel[1]]=v;const bad=draw();if(a.every(r=>r.every(x=>x))){if(!bad.size)c.done(true,{wait:1000});else c.msg(t('dupes'),'bad')}else c.msg('')};
+  const np=h('div','npad');for(let v=1;v<=n;v++){const b=h('button','',String(v));b.onclick=()=>put(v);np.append(b)}
+  const er=h('button','','⌫');er.setAttribute('aria-label',t('erase'));er.onclick=()=>put(0);np.append(er);
+  const tools=h('div','tools'),gv=h('button','ghost',t('giveUp'));gv.onclick=()=>{if(!c.live())return;for(let r=0;r<n;r++)for(let col=0;col<n;col++)a[r][col]=sol[r][col];sel=null;draw();c.done(false,{show:t('solutionShown'),wait:2400})};tools.append(gv);
+  stage.append(grid,np,tools);
+  outer:for(let r=0;r<n;r++)for(let col=0;col<n;col++)if(!puz[r][col]){sel=[r,col];break outer}
+  draw();c.msg(t('sdkHint'));
+  c.key(e=>{if(/^[1-9]$/.test(e.key)&&+e.key<=n){put(+e.key);return true}if(e.key==='Backspace'||e.key==='Delete'){put(0);return true}
+   const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(d&&sel){let[r,col]=sel;for(let s=0;s<n*n;s++){r=(r+d[0]+n)%n;col=(col+d[1]+n)%n;if(!puz[r][col])break}sel=[r,col];draw();return true}})}},
+
+cmp:{cat:'spd',max:20,time:45,up:3,gap:200,name:{ru:'Больше — меньше',kz:'Көп — аз',en:'More or less'},rule:{ru:'Нажмите на большее значение. На клавиатуре — стрелки ← →.',kz:'Үлкен мәнді басыңыз. Пернетақтада — ← → нұсқары.',en:'Tap the larger value. On a keyboard — arrows ← →.'},
+ gen(lv){const tier=Math.ceil(lv/4);
+  for(;;){let a,b,A,B;
+   if(tier===1){a=ri(1,99);b=ri(1,99);A=String(a);B=String(b)}
+   else if(tier===2){const x=[ri(2,30),ri(2,30)],y=[ri(2,30),ri(2,30)];a=x[0]+x[1];b=y[0]+y[1];A=x.join(' + ');B=y.join(' + ')}
+   else if(tier===3){const x=[ri(2,12),ri(2,12)],y=[ri(2,12),ri(2,12)];a=x[0]*x[1];b=y[0]*y[1];A=x.join(' × ');B=y.join(' × ')}
+   else if(tier===4){const x=[ri(1,8),ri(2,9)],y=[ri(1,8),ri(2,9)];if(x[0]>=x[1]||y[0]>=y[1])continue;a=x[0]/x[1];b=y[0]/y[1];A=`<span class="fr"><i>${x[0]}</i><i>${x[1]}</i></span>`;B=`<span class="fr"><i>${y[0]}</i><i>${y[1]}</i></span>`}
+   else{const P=[10,20,25,30,40,50,75],x=[pick(P),ri(2,20)*10],y=[pick(P),ri(2,20)*10];a=x[0]*x[1];b=y[0]*y[1];A=`${x[0]}% · ${x[1]}`;B=`${y[0]}% · ${y[1]}`}
+   if(Math.abs(a-b)<1e-9)continue;return {A,B,left:a>b}}},
+ play(c,lv){const q=this.gen(lv),row=h('div','duel');
+  const mk=(html,isL)=>{const b=h('button','dside',html);b.onclick=()=>c.done(isL===q.left,{quiet:true});return b};
+  row.append(mk(q.A,true),mk(q.B,false));stage.append(row);
+  c.key(e=>{if(e.key==='ArrowLeft'){c.done(q.left,{quiet:true});return true}if(e.key==='ArrowRight'){c.done(!q.left,{quiet:true});return true}})}},
+
+anag:{cat:'wrd',max:20,rounds:8,name:{ru:'Анаграммы',kz:'Анаграммалар',en:'Anagrams'},rule:{ru:'Соберите слово из перемешанных букв.',kz:'Араласқан әріптерден сөз құрастырыңыз.',en:'Make a word from the shuffled letters.'},
+ play(c,lv){const W=WORDS[lang],want=lv<=3?4:lv<=7?5:lv<=12?6:lv<=16?7:8;
+  const len=Object.keys(W.by).map(Number).sort((a,b)=>Math.abs(a-want)-Math.abs(b-want)||a-b)[0],word=pick(W.by[len]),letters=[...word];
+  let mix;do mix=shuffle(letters);while(mix.join('')===word);
+  let used=[],tries=2;const slots=h('div','slots'),pool=h('div','tiles letters'),tools=h('div','tools');
+  const draw=()=>{slots.innerHTML=letters.map((_,i)=>`<span class="slot">${used[i]!=null?esc(mix[used[i]]):''}</span>`).join('');pool.innerHTML='';
+   mix.forEach((ch,i)=>{const b=h('button','tile'+(used.includes(i)?' gone':''),esc(ch));b.disabled=used.includes(i);b.onclick=()=>add(i);pool.append(b)})};
+  const add=i=>{if(!c.live()||used.includes(i)||used.length>=letters.length)return;used.push(i);draw();
+   if(used.length===letters.length){const g=used.map(j=>mix[j]).join('');
+    if(g===word||W.all.has(g))c.done(true);
+    else{tries--;if(tries<=0)c.done(false,{show:t('answer',{a:word.toUpperCase()}),wait:1700});else{c.msg(t('tryAgain'),'bad');slots.classList.add('shake');c.after(550,()=>{used=[];draw();slots.classList.remove('shake')})}}}};
+  const bd=h('button','ghost',t('erase'));bd.onclick=()=>{used.pop();draw()};
+  const bs=h('button','ghost',t('skip'));bs.onclick=()=>c.done(false,{show:t('answer',{a:word.toUpperCase()}),wait:1700});
+  tools.append(bd,bs);stage.append(slots,pool,tools);draw();c.msg(t('makeWord'));
+  c.key(e=>{if(e.key==='Backspace'){used.pop();draw();return true}const k=e.key.toLowerCase(),i=mix.findIndex((ch,j)=>ch===k&&!used.includes(j));if(i>=0){add(i);return true}})}},
+ufov:{cat:'spd',max:20,rounds:10,isNew:1,name:{ru:'Центр и край',kz:'Орта мен шет',en:'Centre & edge'},rule:{ru:'На долю секунды появятся машина в центре и звезда с краю. Скажите, что было в центре и где была звезда.',kz:'Секундтың бір бөлігінде ортада көлік, шетте жұлдыз пайда болады. Ортада не болғанын және жұлдыз қайда екенін айтыңыз.',en:'A vehicle in the centre and a star at the edge flash for a split second. Say what was in the centre and where the star was.'},
+ dur:lv=>Math.max(17,Math.round(400*Math.pow(.85,lv-1))),
+ gen(lv){const ring=lv>=13?2:1;return {ctr:ri(0,1),tgt:ri(0,ring*8-1),ring,dis:lv>=14?2:lv>=6?1:0,ms:Math.round(this.dur(lv)*K())}},
+ VEH:['<path d="M-26 6v-7l9-3 8-9h19l10 9 10 3v7z"/><circle cx="-14" cy="8" r="6"/><circle cx="15" cy="8" r="6"/>','<path d="M-28 8v-24h30v24zM4-8h12l10 8v8H4z"/><circle cx="-16" cy="10" r="6"/><circle cx="16" cy="10" r="6"/>'],
+ pos(i){const inner=i>=8,k=i%8,a=(k*45+(inner?22.5:0)-90)*Math.PI/180,r=inner?72:122;return [150+r*Math.cos(a),150+r*Math.sin(a)]},
+ play(c,lv){const q=this.gen(lv),n=q.ring*8,P=[...Array(n)].map((_,i)=>this.pos(i));
+  const box=h('div','uf'),veh=i=>`<g transform="translate(150 150)" fill="currentColor">${this.VEH[i]}</g>`;
+  const star=(x,y,col)=>`<path transform="translate(${x-15} ${y-15}) scale(.3)" d="M50 6l12 28 30 3-23 20 7 30-26-16-26 16 7-30-23-20 30-3z" fill="${col}"/>`;
+  const dist=(x,y)=>q.dis===1?`<rect x="${x-12}" y="${y-12}" width="24" height="24" rx="4" fill="#8f91ad"/>`:`<path transform="translate(${x-15} ${y-15}) scale(.3)" d="M50 10 92 86H8z" fill="#8f91ad"/>`;
+  const svg=inner=>`<svg viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="146" fill="var(--card)"/>${inner}</svg>`;
+  const fix=svg('<path d="M150 138v24M138 150h24" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>');
+  let stim=veh(q.ctr)+P.map((p,i)=>i===q.tgt?star(p[0],p[1],'#e0306f'):q.dis?dist(p[0],p[1]):'').join('');
+  let mask='';for(let i=0;i<160;i++){const x=ri(10,290),y=ri(10,290),a=rnd()*Math.PI,l=ri(10,26);mask+=`<path d="M${x} ${y}l${(Math.cos(a)*l).toFixed(1)} ${(Math.sin(a)*l).toFixed(1)}" stroke="${pick(['#8f91ad','#e0306f','currentColor'])}" stroke-width="4" stroke-linecap="round"/>`}
+  box.innerHTML=fix;stage.append(box);c.msg(t('ufFix'));
+  c.after(800,()=>{box.innerHTML=svg(stim);const t0=performance.now();
+   const tick=()=>{if(!c.live())return;if(performance.now()-t0>=q.ms-8){box.innerHTML=svg(mask);c.after(450,ask1)}else requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+  let a1=null;
+  const ask1=()=>{box.remove();c.msg(t('ufWhich'));const row=h('div','duel');
+   [0,1].forEach(i=>{const b=h('button','dside uveh',`<svg viewBox="-35 -25 70 45" aria-hidden="true"><g fill="currentColor">${this.VEH[i]}</g></svg><span>${esc(t(i?'truck':'car'))}</span>`);b.onclick=()=>{if(a1!=null||!c.live())return;a1=i;b.classList.add('sel');c.after(150,()=>{row.remove();ask2()})};row.append(b)});
+   stage.append(row);c.key(e=>{if(e.key==='1'||e.key==='2'){row.children[+e.key-1].click();return true}})};
+  const ask2=()=>{c.msg(t('ufWhere'));c.key(()=>{});const f=h('div','uf');
+   f.innerHTML=svg('<path d="M150 138v24M138 150h24" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".4"/>'+P.map((p,i)=>`<circle class="ufp" data-i="${i}" cx="${p[0]}" cy="${p[1]}" r="${q.ring>1?17:21}"/>`).join(''));
+   stage.append(f);let done=false;
+   f.querySelectorAll('.ufp').forEach(el=>el.addEventListener('click',()=>{if(done||!c.live())return;done=true;const i=+el.dataset.i;
+    const tg=f.querySelector(`.ufp[data-i="${q.tgt}"]`);tg.classList.add('ok');if(i!==q.tgt)el.classList.add('no');
+    const ok=a1===q.ctr&&i===q.tgt;c.done(ok,{show:(ok?t('correct'):t('wrong'))+' · '+t('ufShow',{ms:q.ms}),wait:1300})}))}}},
+
+sw:{cat:'att',max:20,time:45,up:3,gap:250,isNew:1,name:{ru:'Переключатель',kz:'Ауыстырғыш',en:'Task switch'},rule:{ru:'Оранжевая рамка — чёт или нечёт. Синяя — больше или меньше 5. Правило меняется без предупреждения.',kz:'Қызғылт сары жақтау — жұп па, тақ па. Көк — 5-тен үлкен бе, кіші ме. Ереже ескертусіз ауысады.',en:'Orange frame: odd or even. Blue frame: less or more than 5. The rule switches without warning.'},
+ reset(){this.last=null},
+ gen(lv){const pS=Math.min(.6,.2+lv*.025),rule=this.last==null?ri(0,1):(rnd()<pS?1-this.last:this.last);let n;do n=ri(1,9);while(n===5);this.last=rule;return {rule,n,right:rule===0?n%2===0:n>5}},
+ play(c,lv){const q=this.gen(lv),col=q.rule?'#2f6bff':'#f07c12';
+  const fr=h('div','swf',String(q.n));fr.style.borderColor=col;
+  const cue=h('div','cue',esc(t(q.rule?'swSize':'swParity')));cue.style.background=col;cue.style.color='#fff';
+  const row=h('div','duel');
+  const mk=(isR)=>{const b=h('button','dside swb',`<span class="${q.rule===0?'on':''}">${esc(t(isR?'swEven':'swOdd'))}</span><span class="${q.rule===1?'on':''}">${esc(t(isR?'swMore':'swLess'))}</span>`);b.onclick=()=>c.done(isR===q.right,{quiet:true});return b};
+  row.append(mk(false),mk(true));stage.append(cue,fr,row);
+  c.key(e=>{if(e.key==='ArrowLeft'){c.done(!q.right,{quiet:true});return true}if(e.key==='ArrowRight'){c.done(q.right,{quiet:true});return true}});
+  c.after(Math.max(1200,3500-lv*110)*K(),()=>c.done(false,{show:t('tooSlow'),wait:600}))}},
+
+loci:{cat:'mem',max:18,rounds:3,isNew:1,name:{ru:'Метод мест',kz:'Орындар әдісі',en:'Memory palace'},rule:{ru:'Пройдите по маршруту дома и «положите» в каждое место предмет. Потом вспомните, что где лежало.',kz:'Үйдегі бағытпен жүріп, әр орынға бір зат «қойыңыз». Сосын қайда не жатқанын еске түсіріңіз.',en:'Walk a route through a home and “place” an object at each spot. Then recall what was where.'},
+ ROUTE:{ru:['Входная дверь','Коврик','Вешалка','Зеркало','Кухонный стол','Холодильник','Плита','Окно','Диван','Телевизор','Ванна','Кровать'],kz:['Кіреберіс есік','Кілемше','Киім ілгіш','Айна','Ас үй үстелі','Тоңазытқыш','Плита','Терезе','Диван','Теледидар','Ванна','Төсек'],en:['Front door','Doormat','Coat hook','Mirror','Kitchen table','Fridge','Stove','Window','Sofa','TV','Bathtub','Bed']},
+ ITEMS:{ru:'арбуз велосипед гитара зонт слон торт ракета утюг пингвин барабан кактус корона шляпа якорь мяч часы ножницы банан фонарь самолёт кит скрипка лопата жираф подушка ключ ведро свеча тыква верблюд',kz:'қарбыз велосипед гитара қолшатыр піл торт зымыран үтік пингвин барабан кактус тәж қалпақ зәкір доп сағат қайшы банан фонарь ұшақ кит скрипка күрек керік жастық кілт шелек шырақ асқабақ түйе',en:'watermelon bicycle guitar umbrella elephant cake rocket iron penguin drum cactus crown hat anchor ball clock scissors banana lantern plane whale violin shovel giraffe pillow key bucket candle pumpkin camel'},
+ gen(lv,lesson){const n=lesson===2?5:lesson===3?10:Math.min(12,3+Math.ceil(lv/2)),extra=lesson?0:lv>=12?4:lv>=6?2:0;
+  const idx=shuffle([...Array(30).keys()]).slice(0,n+extra);return {n,items:idx.slice(0,n),extra:idx.slice(n),tip:lesson===2||(!lesson&&lv<=3)}},
+ play(c,lv){const R=this.ROUTE[lang]||this.ROUTE.ru,W=(this.ITEMS[lang]||this.ITEMS.ru).split(' ');
+  if(c.lesson===1)return this.route(c,R);
+  const q=this.gen(lv,c.lesson),per=Math.max(2500,6000-lv*150)*K();let i=0;
+  const card=h('div','loc'),bar=h('div','pbar lbar','<i></i>'),nx=h('button','big wide',esc(t('lociNext')));
+  stage.append(card,bar,nx);c.msg(t('remember'));
+  let tm=null;const show=()=>{if(i>=q.n){card.remove();bar.remove();nx.remove();return recall()}
+   card.innerHTML=`<small>${esc(t('lociPlace',{i:i+1,n:q.n}))}</small><b>${esc(R[i])}</b><span class="arrow">↓</span><em>${esc(W[q.items[i]])}</em>${q.tip?`<p>${esc(t('lociTip'))}</p>`:''}`;
+   card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop');
+   const bi=bar.firstChild;bi.style.transition='none';bi.style.width='0';void bi.offsetWidth;bi.style.transition=`width ${per}ms linear`;bi.style.width='100%';
+   if(tm)clearTimeout(tm);i++;tm=c.after(per,show)};
+  nx.onclick=()=>{if(c.live())show()};c.key(e=>{if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){show();return true}});show();
+  const recall=()=>{const pool=shuffle([...q.items,...q.extra]);let k=0,got=0;
+   const head=h('div','loc small'),opts=h('div','opts');stage.append(head,opts);
+   const step=()=>{if(k>=q.n){const acc=got/q.n;return c.done(acc>=.8,{show:t('lociScore',{n:got,m:q.n}),wait:1700,acc})}
+    head.innerHTML=`<small>${esc(t('lociPlace',{i:k+1,n:q.n}))}</small><b>${esc(R[k])}</b>`;c.msg(t('lociRecall'));opts.innerHTML='';
+    pool.forEach(it=>{const b=h('button','choice ochip',esc(W[it]));b.onclick=()=>{if(!c.live()||opts.dataset.lock)return;opts.dataset.lock=1;
+      const ok=it===q.items[k];if(ok){got++;b.classList.add('right')}else{b.classList.add('wrongc');[...opts.children][pool.indexOf(q.items[k])].classList.add('right')}
+      tone(ok);k++;c.after(ok?350:1100,()=>{delete opts.dataset.lock;step()})};opts.append(b)})};
+   step()}},
+ route(c,R){const n=8,places=R.slice(0,n);const list=h('ol','rlist',places.map(p=>`<li>${esc(p)}</li>`).join('')),go=h('button','big wide',esc(t('lociRouteGo')));
+  stage.append(h('p','qtext',esc(t('lociRoute'))),list,go);c.msg(t('remember'));
+  go.onclick=()=>{if(!c.live())return;stage.innerHTML='';c.msg(t('lociOrder'));let k=0,err=0;const tiles=h('div','opts');
+   shuffle(places.map((p,i)=>i)).forEach(i=>{const b=h('button','choice ochip',esc(places[i]));b.onclick=()=>{if(!c.live()||b.disabled)return;
+     if(i===k){b.disabled=true;b.classList.add('right');k++;tone(true);if(k===n)c.done(err<=1,{show:t('lociScore',{n:n-err,m:n}),wait:1500,acc:(n-err)/n})}
+     else{err++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');tone(false)}};tiles.append(b)});
+   stage.append(tiles)}}}
+};
+const ORDER=['mem','math','att','log','spd','wrd'];
+
+/* ---------- курс и наука ---------- */
+const COURSE=[
+{t:{ru:'Маршрут',kz:'Бағыт',en:'The route'},
+ p:{ru:['Метод мест — приём древних ораторов: вы мысленно идёте по знакомому месту и «раскладываете» по пути то, что нужно запомнить.','Первый шаг — маршрут. Он должен быть хорошо знакомым и всегда проходиться в одном порядке: дверь → коврик → вешалка → зеркало… Потом замените наш маршрут своим домом.'],
+    kz:['Орындар әдісі — ежелгі шешендердің тәсілі: сіз таныс жерді ойша аралап, есте сақтау керек нәрселерді жол бойына «орналастырасыз».','Алғашқы қадам — бағыт. Ол жақсы таныс және әрдайым бір ретпен жүрілетін болуы керек: есік → кілемше → киім ілгіш → айна… Кейін біздің бағытты өз үйіңізбен ауыстырыңыз.'],
+    en:['The method of loci is an ancient orators’ technique: you walk through a familiar place in your mind and “put” what you need to remember along the way.','Step one is the route. It must be very familiar and always walked in the same order: door → doormat → coat hook → mirror… Later, swap our route for your own home.']},
+ go:()=>startGame('loci',{lesson:1,fixLv:1,rounds:1})},
+{t:{ru:'Яркие образы',kz:'Жарқын бейнелер',en:'Vivid images'},
+ p:{ru:['Мозг лучше помнит необычное. Соедините каждый предмет с местом в одну сцену: преувеличьте размер, добавьте движение, звук, запах, нелепость.','Не «зонт у двери», а «огромный зонт раскрывается и застревает в дверях». Чем смешнее, тем лучше.'],
+    kz:['Ми ерекше нәрсені жақсы есте сақтайды. Әр затты орынмен бір көрініске біріктіріңіз: көлемін үлкейтіңіз, қозғалыс, дыбыс, иіс, күлкілі жағдай қосыңыз.','«Есік жанындағы қолшатыр» емес, «алып қолшатыр ашылып, есікке кептеліп қалды». Неғұрлым күлкілі болса, соғұрлым жақсы.'],
+    en:['The brain remembers the unusual. Join each object and place into one scene: exaggerate the size, add movement, sound, smell, absurdity.','Not “an umbrella by the door” but “a giant umbrella pops open and gets stuck in the doorway”. The sillier, the better.']},
+ go:()=>startGame('loci',{lesson:2,fixLv:3,rounds:2})},
+{t:{ru:'Длинный список',kz:'Ұзын тізім',en:'A long list'},
+ p:{ru:['Когда маршрут привычен, можно класть 10 предметов и больше. Не спешите при запоминании.','При вспоминании пройдите маршрут заново, место за местом, — предметы будут «ждать» там, где вы их оставили.'],
+    kz:['Бағыт үйреншікті болғанда, 10 және одан көп зат қоюға болады. Есте сақтағанда асықпаңыз.','Еске түсіргенде бағытты орын-орынымен қайта жүріп өтіңіз — заттар сіз қалдырған жерде «күтіп» тұрады.'],
+    en:['Once the route feels natural you can place 10 objects or more. Don’t rush while memorizing.','To recall, walk the route again, place by place — the objects will be “waiting” where you left them.']},
+ go:()=>startGame('loci',{lesson:3,fixLv:8,rounds:2})},
+{t:{ru:'Числа в картинки',kz:'Сандарды суретке айналдыру',en:'Numbers into pictures'},
+ p:{ru:['Числа запоминать трудно, картинки — легко. Каждая цифра похожа на предмет: 0 — мяч, 1 — свеча, 2 — лебедь, 3 — чайка, 4 — парус, 5 — крючок, 6 — вишня, 7 — коса, 8 — снеговик, 9 — шарик на нитке.','Число 2-7-1 — «лебедь с косой несёт свечу». Разложите такие сцены по маршруту — и запомните телефон или PIN.'],
+    kz:['Сандарды есте сақтау қиын, суреттерді — оңай. Әр цифр бір затқа ұқсайды: 0 — доп, 1 — шырақ, 2 — аққу, 3 — шағала, 4 — желкен, 5 — ілгек, 6 — шие, 7 — орақ, 8 — аққала, 9 — жіптегі шар.','2-7-1 саны — «орақ ұстаған аққу шырақ алып келеді». Осындай көріністерді бағыт бойына қойып, телефон не PIN-кодты есте сақтаңыз.'],
+    en:['Numbers are hard to remember, pictures are easy. Each digit looks like an object: 0 — ball, 1 — candle, 2 — swan, 3 — seagull, 4 — sail, 5 — hook, 6 — cherry, 7 — scythe, 8 — snowman, 9 — balloon on a string.','2-7-1 becomes “a swan with a scythe carrying a candle”. Place such scenes along your route to remember a phone number or PIN.']},
+ go:()=>startGame('digits',{lesson:4,fixLv:7,rounds:5})}];
+
+const SRC={jh:['Johns Hopkins, 2026','https://www.hopkinsmedicine.org/news/newsroom/news-releases/2026/02/cognitive-speed-training-linked-to-lower-dementia-incidence-up-to-20-years-later'],nbc:['NBC News, 2026','https://www.nbcnews.com/health/aging/brain-training-game-protect-dementia-research-decades-alzheimers-rcna257790'],st:['Stanford Medicine — Dresler et al., Neuron 2017','https://med.stanford.edu/news/all-news/2017/03/memorization-tool-bulks-up-brains-internal-connections.html'],lam:['Lampit et al., PLoS Medicine 2014','https://journals.plos.org/plosmedicine/article/info:doi/10.1371/journal.pmed.1001756'],sim:['Simons et al., PSPI 2016','https://www.psychologicalscience.org/publications/brain-training.html'],sala:['Sala et al., Collabra 2019','https://core.ac.uk/download/201002189.pdf'],kab:['Kable et al., J. Neuroscience 2017','https://pmc.ncbi.nlm.nih.gov/articles/PMC5546110'],bar:['Barner et al., 2016','https://escholarship.org/content/qt0691p7tp/qt0691p7tp.pdf?t=o6eejp']};
+const SCI=[
+{v:'hi',h:{ru:'Скорость обработки — самые сильные данные',kz:'Өңдеу жылдамдығы — ең күшті дәлелдер',en:'Speed of processing — the strongest evidence'},
+ p:{ru:'В исследовании ACTIVE (2802 человека старше 65 лет) те, кто прошёл 10 занятий на скорость и подкрепляющие сессии, через 20 лет на 25% реже получали диагноз деменции. Игра «Центр и край» сделана по образцу этой задачи. Само наше приложение так не проверялось — поэтому защиту от деменции мы не обещаем.',kz:'ACTIVE зерттеуінде (65 жастан асқан 2802 адам) жылдамдыққа 10 сабақ пен қосымша сабақтардан өткендерге 20 жылдан кейін деменция диагнозы 25% сирек қойылған. «Орта мен шет» ойыны осы тапсырма үлгісімен жасалды. Біздің қосымшаның өзі бұлай тексерілмеген, сондықтан деменциядан қорғауды уәде етпейміз.',en:'In the ACTIVE study (2,802 people over 65), those who did 10 speed-training sessions plus boosters were diagnosed with dementia 25% less often 20 years later. “Centre & edge” is modelled on that task. Our app itself has not been tested this way, so we don’t promise protection from dementia.'},src:['jh','nbc']},
+{v:'hi',h:{ru:'Метод мест — работает для запоминания',kz:'Орындар әдісі — есте сақтауға пайдалы',en:'Method of loci — works for memorizing'},
+ p:{ru:'После 6 недель тренировки по 30 минут в день люди без опыта стали запоминать более чем вдвое больше слов, и эффект держался через 4 месяца. Поэтому в приложении есть игра «Метод мест» и курс из 4 уроков.',kz:'Тәжірибесі жоқ адамдар күніне 30 минуттан 6 апта жаттыққаннан кейін екі еседен көп сөз есте сақтай бастады, нәтиже 4 айдан кейін де сақталды. Сондықтан қосымшада «Орындар әдісі» ойыны мен 4 сабақтық курс бар.',en:'After 6 weeks of 30 minutes a day, novices more than doubled the number of words they could recall, and the gain held 4 months later. That’s why the app has the “Memory palace” game and a 4-lesson course.'},src:['st']},
+{v:'mid',h:{ru:'Счёт и проценты — растёт сам навык',kz:'Санау мен пайыздар — дағдының өзі өседі',en:'Arithmetic and percents — the skill itself grows'},
+ p:{ru:'Регулярный счёт в уме делает быстрее и точнее именно счёт. Это полезно в быту: скидки, сдача, чаевые. Переноса на «общие способности» исследования не находят.',kz:'Тұрақты ойша санау дәл санауды жылдам әрі дәл етеді. Бұл тұрмыста пайдалы: жеңілдік, қайтарым, шайпұл. Зерттеулер «жалпы қабілетке» ауысуын таппайды.',en:'Regular mental arithmetic makes you faster and more accurate at arithmetic. That’s useful day to day: discounts, change, tips. Studies don’t find a transfer to “general ability”.'},src:['bar']},
+{v:'lo',h:{ru:'Чего тренажёры не дают',kz:'Жаттықтырғыштар не бермейді',en:'What brain games don’t do'},
+ p:{ru:'Крупные обзоры показывают: тренировка улучшает тренируемые задачи и похожие на них, но почти не переносится на интеллект, учёбу или работу. Коммерческий курс из 10 недель в одном исследовании не дал эффекта больше, чем обычные видеоигры.',kz:'Ірі шолулар көрсетеді: жаттығу жаттықтырылған және соларға ұқсас тапсырмаларды жақсартады, бірақ интеллектке, оқуға не жұмысқа іс жүзінде ауыспайды. Бір зерттеуде 10 апталық коммерциялық курс қарапайым видеоойындардан артық әсер бермеген.',en:'Large reviews show training improves the trained tasks and similar ones, but hardly transfers to intelligence, school or work. In one study a 10-week commercial programme did no better than ordinary video games.'},src:['sim','sala','kab']},
+{v:'mid',h:{ru:'Как заниматься',kz:'Қалай жаттығу керек',en:'How to train'},
+ p:{ru:'Обзор 52 исследований: эффект небольшой, но есть. Занятия 1–3 раза в неделю помогали не хуже, чем более частые, а занятия вместе с другими — лучше, чем в одиночку. Поэтому у нас недельная цель вместо ежедневной гонки и дуэли с друзьями.',kz:'52 зерттеудің шолуы: әсер шағын, бірақ бар. Аптасына 1–3 рет жаттығу жиі жаттығудан кем болмады, ал басқалармен бірге жаттығу жалғыз жаттығудан жақсы болды. Сондықтан бізде күнделікті жарыстың орнына апта мақсаты және достармен жекпе-жек бар.',en:'A review of 52 studies: the effect is small but real. Training 1–3 times a week worked as well as more often, and training with others beat training alone. Hence a weekly goal instead of a daily race, and challenges with friends.'},src:['lam']},
+{v:'us',h:{ru:'Наши обещания',kz:'Біздің уәделер',en:'What we promise'},
+ p:{ru:'Обещаем: вы станете лучше в тех играх, которые тренируете, — и увидите это в цифрах. Не обещаем: «поднять IQ», «защитить от деменции» или «сделать успешнее».',kz:'Уәде етеміз: жаттықтырған ойындарыңызда жақсара түсесіз — және оны сандардан көресіз. Уәде етпейміз: «IQ көтеру», «деменциядан қорғау» не «табысты ету».',en:'We promise: you’ll get better at the games you train — and see it in numbers. We don’t promise to “raise your IQ”, “prevent dementia” or “make you more successful”.'},src:[]}];
+const VERD={hi:{ru:'Сильные данные',kz:'Күшті дәлел',en:'Strong evidence'},mid:{ru:'Умеренные данные',kz:'Орташа дәлел',en:'Moderate evidence'},lo:{ru:'Эффекта нет',kz:'Әсері жоқ',en:'No effect'},us:{ru:'Наша позиция',kz:'Біздің ұстаным',en:'Our stance'}};
+const DUEL={QS:'speed',ML:'cmp',CW:'stroop',TS:'sw',MC:'chain',PT:'seq',DP:'pct',DS:'digits',BS:'corsi',CE:'ufov',ST:'schulte',GN:'gonogo'};
+const ABBR=Object.fromEntries(Object.entries(DUEL).map(([a,b])=>[b,a]));
+
+/* ---------- движок ---------- */
+let run=null,keyFn=null;
+document.addEventListener('keydown',e=>{if(run&&!run.ended&&keyFn&&!e.metaKey&&!e.ctrlKey&&!/INPUT|SELECT/.test(e.target.tagName)&&keyFn(e))e.preventDefault()});
+const views={home:$('#home'),play:$('#play'),stats:$('#stats'),sci:$('#sci'),set:$('#set'),lesson:$('#lesson'),pre:$('#pre')};
+function show(v){for(const k in views)views[k].hidden=k!==v;document.body.classList.toggle('playing',v==='play');
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v)));
+  if(v==='home')renderHome();if(v==='stats')renderStats();if(v==='sci')renderSci();if(v==='set')renderSet();window.scrollTo(0,0)}
+function stopRun(){if(!run)return;run.ended=true;(run.rt||new Set()).forEach(x=>clearTimeout(x));run.timers.forEach(x=>clearInterval(x));if(run.rsave)rnd=run.rsave;keyFn=null;run=null}
+function startGame(id,opt={}){const g=G[id];stopRun();
+  const daily=!!opt.daily,duel=opt.duel||null,lesson=opt.lesson||0,fixed=daily||!!duel||!!lesson;
+  const lv=daily?g.dailyLv:duel?clamp(duel.lv,1,g.max):opt.fixLv?opt.fixLv:clamp(opt.lv||S.lv[id]||1,1,g.max),auto=!fixed&&S.auto[id]!==false;
+  const calmT=g.time&&S.calm&&!duel&&!daily;
+  run={id,g,lv,lv0:lv,ok:0,n:0,st:0,score:0,acc:0,timers:new Set(),rt:new Set(),tok:0,ended:false,daily,duel,lesson,fixed,auto,queue:opt.queue||null,t0:performance.now(),
+   rounds:daily?1:opt.rounds||(calmT?15:g.rounds),end:(g.time&&!daily&&!calmT)?performance.now()+g.time*1000:0};
+  if(g.reset)g.reset();
+  if(duel){run.rsave=rnd;rnd=seeded(duel.seed*7919+lv)}
+  show('play');$('#play').style.setProperty('--c',`var(--${g.cat})`);
+  $('#pName').textContent=L(g.name);$('#pRule').textContent=L(g.rule);$('#res').hidden=true;stage.hidden=false;
+  if(run.end||daily){const r=run,x=setInterval(()=>{if(r.ended){clearInterval(x);return}hud();if(r.end&&performance.now()>=r.end)finish()},200);run.timers.add(x)}
+  next()}
+function next(){if(!run||run.ended)return;
+  if(run.end?performance.now()>=run.end:run.n>=run.rounds)return finish();
+  run.rt.forEach(x=>clearTimeout(x));run.rt=new Set();const tok=++run.tok;keyFn=null;stage.innerHTML='';stage.className='stage';msg('');hud();
+  const c=mkctx(tok);
+  if(run.daily){const sv=rnd;rnd=seeded(daySeed(dayKey()));try{run.g.play(c,run.lv)}finally{rnd=sv}}else run.g.play(c,run.lv)}
+function mkctx(tok){const r=run,live=()=>run===r&&!r.ended&&r.tok===tok;
+  return {live,daily:r.daily,lesson:r.lesson,msg,
+   after:(ms,f)=>{const x=setTimeout(()=>{r.rt.delete(x);if(live())f()},ms);r.rt.add(x);return x},
+   every:(ms,f)=>{const x=setInterval(()=>{if(live())f();else clearInterval(x)},ms);r.rt.add(x);return x},
+   key:f=>{keyFn=f},
+   done:(ok,o={})=>{if(!live())return;r.tok++;result(ok,o)}}}
+function result(ok,o){const r=run,g=r.g;keyFn=null;r.n++;r.acc+=o.acc??(ok?1:0);
+  if(ok){r.ok++;r.score+=Math.round(10*(1+r.lv/4));r.st++;if(r.auto&&r.st>=(g.up||2)){r.lv=Math.min(g.max,r.lv+1);r.st=0}}
+  else{r.st=0;if(r.auto)r.lv=Math.max(1,r.lv-1)}
+  tone(ok);buzz(ok);stage.classList.remove('good','bad');void stage.offsetWidth;stage.classList.add(ok?'good':'bad');
+  if(o.show)msg(o.show,ok?'ok':'bad');else if(!o.quiet)msg(ok?t('correct'):t('wrong'),ok?'ok':'bad');else msg('');
+  hud();const tok=r.tok;setTimeout(()=>{if(run===r&&!r.ended&&r.tok===tok)next()},(o.wait??(o.show?1500:(g.gap??700)))*(S.calm&&!r.duel?1.3:1))}
+function hud(){if(!run)return;const r=run;let p,info;
+  if(r.end){const left=Math.max(0,(r.end-performance.now())/1000);p=1-left/r.g.time;info=t('timeLeft',{s:Math.ceil(left)})}
+  else if(r.daily){p=0;info=clock(performance.now()-r.t0)}
+  else{p=r.n/r.rounds;info=t('round',{i:Math.min(r.n+1,r.rounds),n:r.rounds})}
+  $('#pBar').style.width=(p*100)+'%';$('#pInfo').textContent=`${info} · ${t('score')} ${r.score}`;
+  const pl=$('#pLv');pl.textContent=r.daily?t('puzzleTitle'):r.duel?r.duel.code:r.lesson?t('lesson',{n:r.lesson}):`${t('level')} ${r.lv}`;pl.disabled=r.fixed;pl.title=r.fixed?'':t('lvChange')}
+function finish(){if(!run||run.ended)return;const r=run;r.ended=true;r.rt.forEach(x=>clearTimeout(x));r.timers.forEach(x=>clearInterval(x));keyFn=null;if(r.rsave){rnd=r.rsave;r.rsave=null}
+  const acc=r.n?Math.round(r.acc/r.n*100):0,xp=Math.round(r.score/10)+5,k=dayKey();let record=false,head,body='',btns='';
+  S.xp+=xp;S.days[k]=(S.days[k]||0)+xp;if(r.n)S.sess[k]=(S.sess[k]||0)+1;
+  const r3=`<div class="r3"><div><b>${r.score}</b><span>${esc(t('score'))}</span></div><div><b>${acc}%</b><span>${esc(t('accuracy'))}</span></div><div><b>${r.auto?r.lv0+' → '+r.lv:r.lv}</b><span>${esc(t('levelCh'))}</span></div></div>`;
+  if(r.daily){const secs=Math.round((performance.now()-r.t0)/1000),solvedNow=r.ok>0;
+   if(solvedNow&&S.puzzle[k]==null)S.puzzle[k]=secs;
+   head=solvedNow?t('puzzleDone'):t('puzzleFail');
+   if(S.puzzle[k]!=null){const d=k.split('-').reverse().join('.');body=`<p>${esc(t('solved',{t:clock(S.puzzle[k]*1000)}))}</p><div class="share" id="shareTxt">${esc(t('shareLine',{d,t:clock(S.puzzle[k]*1000)}))}</div>`;btns=`<button class="big" id="copyBtn">${esc(t('copy'))}</button>`}
+   btns+=`<button class="ghost" id="toMenu">${esc(t('menu'))}</button>`}
+  else if(r.duel){const cd=r.duel.code,prev=S.duel[cd];if(prev==null||r.score>prev)S.duel[cd]=r.score;
+   head=t('duelLbl',{c:cd});body=r3+`<div class="share" id="shareTxt">${esc(t('duelShare',{c:cd,g:L(r.g.name),s:r.score,p:acc}))}</div>`+(prev!=null?`<p>${esc(t('duelBest',{s:S.duel[cd]}))}</p>`:'');
+   btns=`<button class="big" id="copyBtn">${esc(t('copy'))}</button><button class="ghost" id="againBtn">${esc(t('again'))}</button><button class="ghost" id="toMenu">${esc(t('menu'))}</button>`}
+  else if(r.lesson){const pass=acc>=60;if(pass)S.course[r.lesson]=1;
+   head=pass?t('lessonOk'):t('lessonMore');body=r3;
+   btns=(pass?'':`<button class="big" id="againBtn">${esc(t('again'))}</button>`)+`<button class="${pass?'big':'ghost'}" id="toLesson">${esc(t('course'))}</button><button class="ghost" id="toMenu">${esc(t('menu'))}</button>`}
+  else{S.lv[r.id]=r.lv;S.top[r.id]=Math.max(S.top[r.id]||0,r.lv0,r.lv);S.plays[r.id]=(S.plays[r.id]||0)+1;if(S.first[r.id]==null)S.first[r.id]=r.lv;if(r.score>(S.best[r.id]||0)){record=r.score>0&&(S.plays[r.id]>1);S.best[r.id]=r.score}
+   head=record?t('best'):acc>=80?t('great'):acc>=55?t('good'):t('grow');
+   body=r3+`<p>${esc(t('xpGain',{n:xp}))}</p>`;
+   if(r.queue){const q=r.queue;if(q.i<q.ids.length-1){btns=`<button class="big" id="nextBtn">${esc(t('nextG',{g:L(G[q.ids[q.i+1]].name)}))}</button>`}else{S.trained=k;body+=`<p>${esc(t('trainDone'))} · ${esc(t('weekProg',{n:weekNow(),g:S.goal}))}</p>`}}
+   if(!btns)btns=`<button class="big" id="againBtn">${esc(t('again'))}</button>`;btns+=`<button class="ghost" id="lvBtn">${esc(t('lvChange'))}</button><button class="ghost" id="toMenu">${esc(t('menu'))}</button>`}
+  save();renderTop();stage.hidden=true;msg('');$('#pBar').style.width='100%';
+  const res=$('#res');res.innerHTML=`<h2>${esc(head)}</h2>${body}<div class="rbtns">${btns}</div>`;res.hidden=false;
+  const q=r.queue,id=r.id,duel=r.duel,les=r.lesson;
+  $('#toMenu').onclick=()=>{run=null;show('home')};
+  if($('#toLesson'))$('#toLesson').onclick=()=>{run=null;openLesson(les)};
+  if($('#againBtn'))$('#againBtn').onclick=()=>duel?startGame(id,{duel}):les?COURSE[les-1].go():startGame(id);
+  if($('#lvBtn'))$('#lvBtn').onclick=()=>{run=null;openPre(id)};
+  if($('#nextBtn'))$('#nextBtn').onclick=()=>startGame(q.ids[q.i+1],{queue:{ids:q.ids,i:q.i+1}});
+  if($('#copyBtn'))$('#copyBtn').onclick=e=>{const txt=$('#shareTxt').textContent,b=e.currentTarget;try{navigator.clipboard.writeText(txt).then(()=>b.textContent=t('copied'),()=>b.textContent=t('copied')+'?')}catch(err){}};
+  const first=res.querySelector('button');if(first)first.focus({preventScroll:true})}
+
+/* ---------- дуэли ---------- */
+const parseCode=s=>{const m=String(s).toUpperCase().replace(/\s+/g,'').match(/^([A-Z]{2})(\d{1,2})-?(\d{4})$/);if(!m||!DUEL[m[1]])return null;const id=DUEL[m[1]];const lv=+m[2];if(lv<1||lv>G[id].max)return null;return {id,lv,seed:+m[3],code:`${m[1]}${lv}-${m[3]}`}};
+const makeDuel=id=>{const lv=clamp(S.lv[id]||1,1,G[id].max),seed=1000+Math.floor(Math.random()*9000);return parseCode(`${ABBR[id]}${lv}-${seed}`)};
+
+/* ---------- экраны ---------- */
+function todayTrio(){const sv=rnd;rnd=seeded(daySeed(dayKey())+7);const ids=Object.keys(G),by=c=>ids.filter(i=>G[i].cat===c&&i!=='loci');
+  const r=[pick(by('mem')),pick(by('math')),pick(ids.filter(i=>!['mem','math'].includes(G[i].cat)&&i!=='sudoku'))];rnd=sv;return r}
+function renderTop(){const w=weekNow();$('#goalN').textContent=`${Math.min(w,S.goal)}/${S.goal}`;$('#goalPill').classList.toggle('met',w>=S.goal);$('#goalPill').title=t('weekGoal');
+  $('#xpN').textContent=fmt(S.xp);$('#langBtn').textContent={ru:'RU',kz:'KZ',en:'EN'}[lang];document.body.classList.toggle('calm',!!S.calm)}
+const seg=(name,opts,cur)=>`<div class="seg" data-seg="${name}">${opts.map(([v,lbl])=>`<button data-v="${v}" aria-pressed="${String(v)===String(cur)}">${esc(lbl)}</button>`).join('')}</div>`;
+function renderOnb(){const el=$('#onb');el.hidden=!!S.onb;if(S.onb)return;
+  el.innerHTML=`<div class="onbin"><h2>${esc(t('welcome'))}</h2><p>${esc(t('welcomeText'))}</p>
+  ${seg('lang',[['ru','Русский'],['kz','Қазақша'],['en','English']],lang)}
+  <p class="q">${esc(t('pickGoal'))}</p>${seg('goal',[[2,t('goalOpt',{n:2})],[3,t('goalOpt',{n:3})],[5,t('goalOpt5',{n:5})]],S.goal)}<p class="hint">${esc(t('goalHint'))}</p>
+  <label class="tog"><input type="checkbox" id="onbCalm" ${S.calm?'checked':''}><span><b>${esc(t('calm'))}</b><small>${esc(t('calmSub'))}</small></span></label>
+  <button class="big" id="onbGo">${esc(t('welcomeGo'))}</button></div>`}
+function renderHome(){renderOnb();const trio=todayTrio(),k=dayKey(),done=S.trained===k,w=weekNow();
+  $('#trio').innerHTML=trio.map(id=>{const g=G[id];return `<div class="tri" style="--c:var(--${g.cat})">${glyph(g.cat)}<b>${esc(L(g.name))}</b><span>${esc(L(CAT[g.cat]))}</span></div>`}).join('');
+  $('#trainBtn').textContent=done?t('trainRepeat'):t('start');
+  $('#trainNote').textContent=done?t('trainDoneToday',{n:w,g:S.goal}):`${t('dailyNote')} · ${t('weekGoal').toLowerCase()}: ${t('weekProg',{n:w,g:S.goal})}`;
+  const ps=S.puzzle[k];$('#pzState').textContent=ps!=null?t('solved',{t:clock(ps*1000)}):t('puzzleSub');$('#pzBtn').textContent=ps!=null?t('again'):t('solve');
+  $('#course').innerHTML=`<div class="chead"><h2>${esc(t('course'))}</h2><p>${esc(t('courseSub'))}</p></div><div class="lessons">${COURSE.map((c,i)=>`<button class="les${S.course[i+1]?' done':''}" data-l="${i+1}"><span>${esc(t('lesson',{n:i+1}))}</span><b>${esc(L(c.t))}</b><em>${S.course[i+1]?'✓ '+esc(t('lessonDone')):esc(t('practice'))+' →'}</em></button>`).join('')}</div>`;
+  $('#duelBox').innerHTML=`<div class="dhead"><h2>${esc(t('duelTitle'))}</h2><p>${esc(t('duelSub'))}</p></div>
+   <div class="dform"><label><span>${esc(t('duelGame'))}</span><select id="duelSel">${Object.values(DUEL).map(id=>`<option value="${id}">${esc(L(G[id].name))}</option>`).join('')}</select></label><button class="big" id="duelNew">${esc(t('duelCreate'))}</button></div>
+   <div class="dform"><label><span>${esc(t('duelCode'))}</span><input id="duelIn" placeholder="QS6-4821" autocomplete="off" spellcheck="false" maxlength="10"></label><button class="big alt" id="duelGo">${esc(t('duelAccept'))}</button></div><p class="derr" id="duelErr" aria-live="polite"></p>`;
+  $('#cats').innerHTML=`<h2>${esc(t('allGames'))}</h2>`+ORDER.map(cat=>`<div class="cat" style="--c:var(--${cat})"><h3>${glyph(cat)}${esc(L(CAT[cat]))}</h3><div class="gl">${Object.keys(G).filter(i=>G[i].cat===cat).map(id=>{const g=G[id],lv=S.lv[id]||1;
+   return `<button class="gc" data-id="${id}"><b>${esc(L(g.name))}${g.isNew&&!S.plays[id]?` <i class="new">${esc(t('newG'))}</i>`:''}</b><span>${esc(L(g.rule))}</span><em>${esc(t('level'))} ${lv} / ${g.max}</em><div class="lvbar"><i style="width:${Math.round(lv/g.max*100)}%"></i></div></button>`}).join('')}</div></div>`).join('')}
+function openLesson(n){const c=COURSE[n-1];show('lesson');
+  $('#lesson').innerHTML=`<button class="ghost" id="lesBack">← ${esc(t('back'))}</button><p class="sub">${esc(t('course'))} · ${esc(t('lesson',{n}))}</p><h1>${esc(L(c.t))}</h1>${L(c.p).map(x=>`<p>${esc(x)}</p>`).join('')}<button class="big" id="lesGo">${esc(t('practice'))}</button>`;
+  $('#lesBack').onclick=()=>show('home');$('#lesGo').onclick=c.go}
+function openPre(id){const g=G[id];stopRun();show('pre');let lv=clamp(S.lv[id]||1,1,g.max);const auto=S.auto[id]!==false;
+  const el=$('#pre');el.style.setProperty('--c',`var(--${g.cat})`);
+  el.innerHTML=`<button class="ghost" id="preBack">← ${esc(t('back'))}</button><p class="sub">${esc(L(CAT[g.cat]))}</p><h1>${esc(L(g.name))}</h1><p>${esc(L(g.rule))}</p>
+  <div class="lvpick"><h3>${esc(t('lvTitle'))}</h3><div class="stepper"><button id="lvMinus" aria-label="−">−</button><output id="lvVal"></output><button id="lvPlus" aria-label="+">+</button></div>
+  <input type="range" id="lvRange" min="1" max="${g.max}" value="${lv}" aria-label="${esc(t('lvTitle'))}"><div class="lvscale"><span>1</span><span>${g.max}</span></div>
+  <p class="sub">${esc(t('lvHint'))}</p></div>
+  <label class="tog"><input type="checkbox" id="autoLv" ${auto?'checked':''}><span><b>${esc(t('lvAuto'))}</b><small>${esc(t('lvAutoSub',{n:g.up||2}))}</small></span></label>
+  <p class="sub">${[S.top[id]?t('lvReached',{n:S.top[id]}):'',S.best[id]?t('bestScore',{s:S.best[id]}):'',S.plays[id]?t('played',{n:S.plays[id]}):''].filter(Boolean).map(esc).join(' · ')}</p>
+  <button class="big" id="preGo">${esc(t('start'))}</button>`;
+  const set=v=>{lv=clamp(v,1,g.max);$('#lvVal').innerHTML=`${lv} <small>${esc(t('lvOf',{n:g.max}))}</small>`;$('#lvRange').value=lv;$('#lvMinus').disabled=lv<=1;$('#lvPlus').disabled=lv>=g.max};set(lv);
+  $('#lvMinus').onclick=()=>set(lv-1);$('#lvPlus').onclick=()=>set(lv+1);$('#lvRange').oninput=e=>set(+e.target.value);
+  $('#preBack').onclick=()=>show('home');
+  $('#preGo').onclick=()=>{S.lv[id]=lv;S.auto[id]=$('#autoLv').checked;save();startGame(id,{lv})}}
+function renderStats(){const ri0=RANKS.findLastIndex(x=>S.xp>=x[0]),rk=RANKS[ri0],nx=RANKS[ri0+1];
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return [d,S.days[dayKey(d)]||0]}),mx=Math.max(1,...days.map(x=>x[1]));
+  const dn={ru:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],kz:['Жс','Дс','Сс','Ср','Бс','Жм','Сб'],en:['Su','Mo','Tu','We','Th','Fr','Sa']}[lang];
+  const plays=Object.values(S.plays).reduce((a,b)=>a+b,0),tried=Object.keys(S.plays).length,w=weekNow(),m=monday();
+  const pct=nx?Math.round((S.xp-rk[0])/(nx[0]-rk[0])*100):100;
+  const wk=[...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(d.getDate()+i);const s=(S.sess[dayKey(d)]||0)>=3,today=dayKey(d)===dayKey();return `<span class="wd${s?' on':''}${today?' today':''}"><i></i>${dn[d.getDay()]}</span>`}).join('');
+  const weeks=[...Array(8)].map((_,i)=>{const d=new Date(m);d.setDate(d.getDate()-7*(7-i));return [d,weekCount(d)]});
+  $('#stats').innerHTML=`<div><p class="sub">${esc(t('rank'))}</p><h1>${esc(L(rk[1]))}</h1><div class="rankbar"><i style="width:${pct}%"></i></div><p class="sub">${esc(nx?t('rankNext',{r:L(nx[1]),n:fmt(nx[0]-S.xp)}):t('rankMax'))}</p></div>
+  <div class="wgoal${w>=S.goal?' met':''}"><div><p class="sub">${esc(t('weekGoal'))}</p><h2>${esc(t('weekProg',{n:w,g:S.goal}))}</h2><p class="sub">${esc(w>=S.goal?t('weekDone'):t('weekLeft',{n:S.goal-w}))}</p></div><div class="wdays">${wk}</div><p class="sub small">${esc(t('sessNote'))}</p></div>
+  <div class="kpis"><div class="kpi"><b>${fmt(S.xp)}</b><span>${esc(t('xpTotal'))}</span></div><div class="kpi"><b>${weeksRow()}</b><span>${esc(t('weeksRow'))}</span></div><div class="kpi"><b>${plays}</b><span>${esc(t('sessions'))}</span></div><div class="kpi"><b>${tried} / ${Object.keys(G).length}</b><span>${esc(t('tried'))}</span></div></div>
+  <div><h2>${esc(t('weeksHist'))}</h2><div class="rows">${weeks.map(([d,v])=>`<div class="row"><span>${d.getDate()}.${pad(d.getMonth()+1)}</span><div class="bar"><i style="width:${Math.round(Math.min(7,v)/7*100)}%;${v>=S.goal?'':'opacity:.55'}"></i><b class="gm" style="left:${S.goal/7*100}%"></b></div><em>${v} / ${S.goal}</em></div>`).join('')}</div></div>
+  <div><h2>${esc(t('week'))}</h2><div class="rows">${days.map(([d,v])=>`<div class="row"><span>${dn[d.getDay()]} ${d.getDate()}</span><div class="bar"><i style="width:${Math.round(v/mx*100)}%"></i></div><em>${v}</em></div>`).join('')}</div></div>
+  <div><h2>${esc(t('growth'))}</h2><p class="sub" style="margin-bottom:14px">${esc(t('growthHint'))}</p><div class="rows" style="gap:22px">${ORDER.map(cat=>`<div class="scat" style="--c:var(--${cat})"><h3>${glyph(cat)}${esc(L(CAT[cat]))}</h3>${Object.keys(G).filter(i=>G[i].cat===cat).map(id=>{const g=G[id],lv=S.lv[id]||1,f=S.first[id];return `<div class="row"><span>${esc(L(g.name))}</span><div class="bar">${f!=null?`<i class="f0" style="width:${Math.round(f/g.max*100)}%"></i>`:''}<i style="width:${Math.round(lv/g.max*100)}%"></i></div><em>${S.plays[id]?(f!=null&&f!==lv?f+' → '+lv:esc(t('level'))+' '+lv):t('notYet')}</em></div>`}).join('')}</div>`).join('')}</div></div>`}
+function renderSci(){$('#sci').innerHTML=`<h1>${esc(t('sciTitle'))}</h1><div class="scards">${SCI.map(x=>`<article class="sc ${x.v}"><span class="verd">${esc(L(VERD[x.v]))}</span><h2>${esc(L(x.h))}</h2><p>${esc(L(x.p))}</p>${x.src.length?`<p class="srcs">${x.src.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join('')}</p>`:''}</article>`).join('')}</div>`}
+let resetArm=false;
+function renderSet(){$('#set').innerHTML=`<h1>${esc(t('settings'))}</h1>
+  <div class="srow"><h3>${esc(t('language'))}</h3>${seg('lang',[['ru','Русский'],['kz','Қазақша'],['en','English']],lang)}</div>
+  <div class="srow"><h3>${esc(t('weekGoal'))}</h3>${seg('goal',[[2,t('goalOpt',{n:2})],[3,t('goalOpt',{n:3})],[5,t('goalOpt5',{n:5})]],S.goal)}<p class="sub">${esc(t('goalHint'))}</p></div>
+  <div class="srow"><h3>${esc(t('calm'))}</h3>${seg('calm',[[1,t('on')],[0,t('off')]],S.calm?1:0)}<p class="sub">${esc(t('calmSub'))}</p></div>
+  <div class="srow"><h3>${esc(t('sound'))}</h3>${seg('mute',[[0,t('on')],[1,t('off')]],S.mute?1:0)}</div>
+  <div class="srow"><button class="ghost danger" id="resetBtn">${esc(resetArm?t('resetSure'):t('resetAll'))}</button><p class="sub" id="resetMsg"></p></div>`}
+function setLang(l){lang=l;S.lang=l;save();applyLang()}
+function applyLang(){document.documentElement.lang={ru:'ru',kz:'kk',en:'en'}[lang];document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));renderTop();
+  for(const v of ['home','stats','sci','set'])if(!views[v].hidden)show(v);if(run&&!run.ended){$('#pName').textContent=L(run.g.name);$('#pRule').textContent=L(run.g.rule)}}
+
+/* ---------- события ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const k=b.parentElement.dataset.seg,v=b.dataset.v;
+  if(k==='lang')setLang(v);else{if(k==='goal')S.goal=+v;if(k==='calm')S.calm=v==='1';if(k==='mute')S.mute=v==='1';save();renderTop();
+   b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(!views.home.hidden)renderHome()}});
+$('#home').addEventListener('click',e=>{const g=e.target.closest('.gc');if(g)return openPre(g.dataset.id);
+  const l=e.target.closest('.les');if(l)return openLesson(+l.dataset.l);
+  if(e.target.closest('#onbGo')){S.onb=true;S.calm=$('#onbCalm').checked;save();renderTop();renderHome();return}
+  if(e.target.closest('#duelNew')){const d=makeDuel($('#duelSel').value);startGame(d.id,{duel:d});return}
+  if(e.target.closest('#duelGo')){const d=parseCode($('#duelIn').value);if(!d){$('#duelErr').textContent=t('duelBad');return}startGame(d.id,{duel:d})}});
+$('#home').addEventListener('keydown',e=>{if(e.target.id==='duelIn'&&e.key==='Enter')$('#duelGo').click()});
+$('#set').addEventListener('click',e=>{if(!e.target.closest('#resetBtn'))return;if(!resetArm){resetArm=true;renderSet();return}
+  const l=lang;S=fresh();S.lang=l;S.onb=true;save();resetArm=false;renderTop();renderSet();$('#resetMsg').textContent=t('resetDone')});
+$('#trainBtn').onclick=()=>{const ids=todayTrio();startGame(ids[0],{queue:{ids,i:0}})};
+$('#pzBtn').onclick=()=>startGame('sudoku',{daily:true});
+$('#quit').onclick=()=>{stopRun();show('home')};
+$('#pLv').onclick=()=>{if(run&&!run.fixed)openPre(run.id)};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.view));
+$('#langBtn').onclick=()=>setLang(LANGS[(LANGS.indexOf(lang)+1)%LANGS.length]);
+$('#setBtn').onclick=()=>{resetArm=false;show('set')};
+$('#goalPill').onclick=()=>show('stats');
+window.__z={G,openPre,start:startGame,get run(){return run},countSol,setLang:l=>{lang=l},parseCode,makeDuel,COURSE,get S(){return S},weekNow};
+applyLang();renderTop();renderHome();
+}
+</script>
+</body>
+</html>

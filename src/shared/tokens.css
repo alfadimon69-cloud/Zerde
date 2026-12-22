@@ -1,0 +1,14 @@
+/* Design tokens (team DS): colours, radii, shadows. Changed only by a DS decision.
+   Light theme by default, dark via prefers-color-scheme (works in older Safari/Chrome, unlike light-dark()).
+   Bright skill colours (--mem, --math…) are for icons, bars and card tints.
+   Under white text use only the "ink" variants (--mem-ink…, --ci): 25% darker, contrast ≥ 4.5:1 (WCAG AA).
+   Contrast check: node tools/check.mjs --contrast */
+:root{color-scheme:light dark;
+  --bg:#ffffff;--card:#f2f1fa;--line:#e2e0f0;--ink:#16172e;--mute:#5b5d7a;--ok:#0e7d4b;--bad:#d92b36;
+  --acc:#ff5b3a;--mem:#7b5cff;--math:#e3710b;--att:#0a9b9b;--log:#2f6bff;--spd:#e0306f;--wrd:#2a9c47;
+  --acc-ink:#bf442c;--mem-ink:#5c45bf;--math-ink:#aa5508;--att-ink:#087474;--log-ink:#2350bf;--spd-ink:#a82453;--wrd-ink:#207535;--ok-ink:#0e7d4b;--bad-ink:#b3202a}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12132a;--card:#1e2042;--line:#2d3058;--ink:#f1f0ff;--mute:#a9abd0;--ok:#3ad28a;--bad:#ff6b72;--math:#f07c12}}
+/* --c — colour of the current skill (set per screen), --ci — its dark variant for backgrounds under white text */
+*{--ci:color-mix(in srgb,var(--c,var(--acc)) 75%,#000)}
+@supports not (color:color-mix(in srgb,red 50%,blue)){*{--ci:var(--c,var(--acc))}}

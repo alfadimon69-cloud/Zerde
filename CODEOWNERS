@@ -1,0 +1,34 @@
+# Owners for review (GitHub CODEOWNERS). Replace the @zerde/<team> placeholders with real GitHub teams or users.
+*                         @zerde/pl
+/src/shell/               @zerde/pl
+/src/shared/              @zerde/pl
+/src/shared/tokens.css    @zerde/ds
+/src/shared/components.css @zerde/ds
+/docs/components.html     @zerde/ds
+/tools/                   @zerde/pl
+/CONTRACT.md              @zerde/pl @zerde/lg @zerde/ma @zerde/me @zerde/at @zerde/qa
+/tests/                   @zerde/qa
+/.github/                 @zerde/qa @zerde/pl
+/src/games/logic/         @zerde/lg
+/src/games/math/          @zerde/ma
+/src/games/memory/        @zerde/me
+/src/courses/             @zerde/me
+/src/games/attention/     @zerde/at
+/src/games/words/         @zerde/ct
+/content/                 @zerde/ct
+/docs/glossary.md         @zerde/ct
+/src/shell/screens/       @zerde/ac
+/src/shell/placement.js   @zerde/ac
+/src/shell/week.js        @zerde/rt
+/src/shell/badges.js      @zerde/rt
+/src/shell/calendar.js    @zerde/rt
+/src/shell/analytics.js   @zerde/an
+/docs/tracking.md         @zerde/an
+/src/shell/account/       @zerde/id
+/src/shell/state.js       @zerde/pl @zerde/id
+/docs/data-model.md       @zerde/id @zerde/pl
+/docs/api.md              @zerde/id @zerde/so
+/src/shell/duel.js        @zerde/so
+/docs/safety-rules.md     @zerde/so
+/public/                  @zerde/mb
+/docs/mobile.md           @zerde/mb
