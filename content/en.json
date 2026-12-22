@@ -81,7 +81,7 @@
   "week": "XP over 7 days",
   "skills": "Skills and levels",
   "notYet": "—",
-  "footer": "Web version. Progress is stored only in this browser — you can download it in settings. Kazakh and English texts are draft translations and need native-speaker review.",
+  "footer": "Web version. Progress is stored only in this browser — you can download it in settings. English texts are a draft translation.",
   "shareLine": "Zerde · Daily puzzle {d} · solved in {t}",
   "weekGoal": "Weekly goal",
   "weekProg": "{n} of {g} sessions",
@@ -263,7 +263,14 @@
   "remGoogle": "Add to Google Calendar",
   "remHint": "If the file didn’t download (for example, the app is open inside another site), add the reminder with the link.",
   "copyData": "Copy my data",
-  "copiedData": "Data copied — save it in a note or an email to yourself."
+  "copiedData": "Data copied — save it in a note or an email to yourself.",
+  "duelFound": "Code {c} found: “{g}”, level {lv}",
+  "quitSure": "Tap ✕ again to leave — this game won’t count",
+  "saveFail": "Couldn’t save progress: browser storage is full or blocked. Download a copy in settings.",
+  "noStorage": "The browser doesn’t allow saving (e.g. private mode) — progress will be lost when you close the page.",
+  "gameError": "Something went wrong in the game — you’re back on the home screen. Your progress is safe.",
+  "otherTab": "Progress updated from another tab",
+  "dataGone": "Data was deleted in another tab"
  },
  "cats": {
   "mem": "Memory",

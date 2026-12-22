@@ -41,6 +41,8 @@ class Ctx:
         c = ctx or self.b.new_context(viewport={'width': w, 'height': h}, accept_downloads=True)
         c.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
         pg = c.new_page()
+        # the debug hook window.__z is off in production; tests switch it on with the "test" flag
+        pg.add_init_script("try { const f = JSON.parse(localStorage.getItem('zerde-flags') || '[]'); if (!f.includes('test')) localStorage.setItem('zerde-flags', JSON.stringify([...f, 'test'])) } catch (e) {}")
         if init: pg.add_init_script(init)
         pg.on('pageerror', lambda e: self.errors.append(f'{url}: {e}'))
         pg.on('console', lambda m: self.errors.append(f'{url}: console.{m.type}: {m.text}') if m.type == 'error' and 'net::ERR' not in m.text and 'Failed to load resource' not in m.text else None)
@@ -96,13 +98,13 @@ def test_migration(x):
     leg.evaluate("""() => { const S = __z.S; S.onb = true; S.lang = 'kz'; S.goal = 2; S.xp = 777; S.lv.digits = 9; S.plays.digits = 4; S.best.digits = 300;
         S.first.digits = 2; S.course[1] = 1; S.duel['QS6-4821'] = 120; S.sess['2026-12-21'] = 3; S.days['2026-12-21'] = 777; S.auto.speed = false;
         localStorage.setItem('zerde-v1', JSON.stringify(S)); }""")
-    new = c.new_page(); new.goto(f'{x.http}/dist/zerde.html'); new.wait_for_timeout(300)
+    new = c.new_page(); new.goto(f'{x.http}/dist/zerde.html?flags=test'); new.wait_for_timeout(300)
     s = new.evaluate("""() => ({ xp: __z.xp(), lv: __z.state.lvOf(__z.S, 'digits'), plays: __z.state.playsN(__z.S, 'digits'), best: __z.S.best.digits,
         lang: document.documentElement.lang, goal: __z.S.prefs.goal, onb: __z.S.onb.done, course: __z.S.course, duel: __z.S.duel, auto: __z.S.prefs.auto,
         v1: !!localStorage.getItem('zerde-v1'), v2: JSON.parse(localStorage.getItem('zerde-v2')).v, badges: Object.keys(__z.S.badges),
         onbHidden: document.querySelector('#onb').hidden, toasts: document.querySelectorAll('.toast').length })""")
     assert s['xp'] == 777 and s['lv'] == 9 and s['plays'] == 4 and s['best'] == 300, s
-    assert s['lang'] == 'kk' and s['goal'] == 2 and s['onb'] and s['onbHidden'], s
+    assert s['lang'] == 'ru' and s['goal'] == 2 and s['onb'] and s['onbHidden'], s
     assert s['course'] == {'loci.1': 1} and s['duel'] == {'QS6-4821': 120} and s['auto'] == {'speed': False}, s
     assert s['v1'] and s['v2'] == 2, s
     assert 'first' in s['badges'] and s['toasts'] == 0, 'значки за прошлое — без всплывающих уведомлений'
@@ -110,9 +112,9 @@ def test_migration(x):
     return 'xp, уровни, язык, курс, дуэли, настройки перенесены'
 
 def test_all_games_smoke(x):
-    """19 игр × 3 языка × 3 уровня: запускаются без ошибок, не вылезают за 360 px, завершаются результатом."""
+    """19 игр × 2 языка × 3 уровня: запускаются без ошибок, не вылезают за 360 px, завершаются результатом."""
     pg = x.page(w=360, h=760); done_onb(pg); n = 0
-    for lang in ('ru', 'kz', 'en'):
+    for lang in ('ru', 'en'):
         pg.evaluate(f"__z.setLang('{lang}')")
         for gid in GAMES:
             g = pg.evaluate(f"(() => {{ const g = __z.G['{gid}']; return {{max: g.max, t: g.tiers}} }})()")
@@ -178,7 +180,8 @@ def test_onboarding_fast(x):
     """Онбординг: 3 шага, первая игра за 3 нажатия; событие app_open → game_start записано."""
     pg = x.page(); t0 = time.time()
     assert pg.is_visible('#onb') and 'из 3' in pg.inner_text('#onb .onbstep')
-    pg.click('.seg[data-seg=lang] button[data-v=kz]'); assert pg.evaluate('document.documentElement.lang') == 'kk'
+    assert pg.locator('.seg[data-seg=lang] button').count() == 2, 'только русский и английский'
+    pg.click('.seg[data-seg=lang] button[data-v=en]'); assert pg.evaluate('document.documentElement.lang') == 'en'
     assert '1' in pg.inner_text('#onb .onbstep')
     pg.click('.seg[data-seg=lang] button[data-v=ru]')
     pg.click('#onbNext'); pg.click('.seg[data-seg=goal] button[data-v="2"]'); pg.check('#onbCalm'); pg.click('#onbNext')
@@ -306,7 +309,7 @@ def test_accounts_flag(x):
     assert pg.evaluate('__z.xp()') == 0 and pg.evaluate('__z.S.device') != dev1
     pg.fill('#accEmailIn', 'test@zerde.kz'); pg.click('#accReq .big'); pg.wait_for_timeout(100)
     assert 'минуту' in pg.inner_text('#accMsg'), 'частота запросов кода ограничена'
-    pg.evaluate("""() => { const db = JSON.parse(localStorage.getItem('zerde-mock-server')); for (const e in db.sent) db.sent[e] -= 120000; localStorage.setItem('zerde-mock-server', JSON.stringify(db)); }""")
+    pg.evaluate("""() => { const db = JSON.parse(localStorage.getItem('zerde-mock-server')); for (const e in db.sent) db.sent[e] = db.sent[e].map(x => x - 120000); localStorage.setItem('zerde-mock-server', JSON.stringify(db)); }""")
     pg.click('#accReq .big'); pg.wait_for_timeout(100)
     code = re.search(r'\d{6}', pg.inner_text('#accMsg')).group(0)
     pg.fill('#accCodeIn', code); pg.click('#accVerify .big'); pg.wait_for_timeout(200)
@@ -348,7 +351,7 @@ def test_badges_streak(x):
 def test_lang_switch(x):
     """Переключение языка: lang у <html>, нет «сырых» ключей и пустых подписей на всех экранах."""
     pg = x.page(); done_onb(pg); out = []
-    for lang, code in (('kz', 'kk'), ('en', 'en'), ('ru', 'ru')):
+    for lang, code in (('en', 'en'), ('ru', 'ru')):
         pg.evaluate("__z.show('home')")
         while pg.evaluate('document.documentElement.lang') != code: pg.click('#langBtn')
         for v in ('home', 'stats', 'sci', 'set'):
@@ -358,7 +361,7 @@ def test_lang_switch(x):
             assert not raw, f'{lang}/{v}: сырые ключи {raw}'
         pg.evaluate("__z.openPre('nback')"); assert pg.inner_text('#tierText').strip()
         out.append(lang)
-    return 'ru/kz/en без пропусков'
+    return 'ru/en без пропусков'
 
 def test_a11y(x):
     """Доступность: имена у кнопок, цель касания ≥ 44 px, фокус с клавиатуры, ссылка «к содержимому»."""
@@ -386,9 +389,9 @@ def test_a11y(x):
     return 'экраны: ' + ', '.join(report)
 
 def test_layout_360(x):
-    """360 px: ни один экран не даёт горизонтальной прокрутки (ru/kz/en)."""
+    """360 px: ни один экран не даёт горизонтальной прокрутки (ru/en)."""
     pg = x.page(w=360, h=760); done_onb(pg); n = 0
-    for lang in ('ru', 'kz', 'en'):
+    for lang in ('ru', 'en'):
         pg.evaluate(f"__z.setLang('{lang}')")
         for js in ("__z.show('home')", "__z.show('stats')", "__z.show('set')", "__z.show('sci')", "__z.openPre('schulte')", "__z.openPre('pct')"):
             pg.evaluate(js); pg.wait_for_timeout(50)
@@ -434,6 +437,7 @@ def test_old_storage_unavailable(x):
     """Если localStorage недоступен (приватный режим, песочница) — приложение работает в памяти."""
     pg = x.page(init="Object.defineProperty(window, 'localStorage', { get() { throw new Error('denied'); } });")
     assert pg.is_visible('#onb')
+    assert 'запретил' in pg.inner_text('#toasts'), 'человек предупреждён, что прогресс не сохранится'
     pg.click('#onbNext'); pg.click('#onbNext'); pg.click('#onbGo'); pg.wait_for_timeout(100)
     assert pg.is_visible('#stage')
     return 'работает без хранилища'
@@ -472,6 +476,87 @@ def test_home_structure(x):
     pg.screenshot(path=str(OUT / 'home-390.png'))
     w = x.page(w=1280, h=800); done_onb(w); w.evaluate("__z.show('home')"); w.screenshot(path=str(OUT / 'home-1280.png'))
     return f'сводка ступеней на {round(top)} px от верха (390 px)'
+
+def test_security_site(x):
+    """Сайт: CSP без нарушений в обычной работе, внедрённый скрипт не выполняется, во чужом фрейме не работает."""
+    c = x.b.new_context(viewport={'width': 390, 'height': 844})
+    pg = c.new_page(); viol = []
+    pg.add_init_script("addEventListener('securitypolicyviolation', e => (window.__viol = window.__viol || []).push(e.violatedDirective + ' ' + e.blockedURI))")
+    pg.on('pageerror', lambda e: x.errors.append(str(e)))
+    c.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
+    pg.goto(f'{x.http}/dist/site/index.html?flags=test'); pg.wait_for_timeout(300)
+    assert pg.evaluate("!!document.querySelector('meta[http-equiv=Content-Security-Policy]')")
+    pg.evaluate("__z.S.onb = {done: true, at: 1}")
+    for js in ("__z.show('stats')", "__z.show('set')", "__z.show('sci')", "__z.openPre('pct')", "__z.start('digits', {lv: 2})", "__z.finish()", "__z.show('home')"):
+        pg.evaluate(js); pg.wait_for_timeout(80)
+    assert pg.evaluate("(window.__viol || []).length") == 0, pg.evaluate("window.__viol")
+    pg.evaluate("""document.body.insertAdjacentHTML('beforeend', '<img src=x onerror="window.__xss=1"><a id=jl href="javascript:window.__xss=2">x</a>'); const s = document.createElement('script'); s.textContent = 'window.__xss=3'; document.body.append(s); document.getElementById('jl').click()""")
+    pg.wait_for_timeout(200)
+    assert pg.evaluate("window.__xss") is None, 'внедрённый код выполнился'
+    assert pg.evaluate("(window.__viol || []).length") >= 2, 'CSP должен был заблокировать и сообщить'
+    framer = c.new_page(); framer.set_content(f'<iframe id=f src="{x.http}/dist/site/index.html" width=400 height=600></iframe>'); framer.wait_for_timeout(800)
+    shown = framer.frames[1].evaluate("getComputedStyle(document.documentElement).display !== 'none'") if len(framer.frames) > 1 else False
+    assert not shown or framer.url.startswith('http'), 'в чужом фрейме приложение видно и кликабельно'
+    headers = open(DIST / 'site/_headers', encoding='utf-8').read()
+    assert "frame-ancestors 'none'" in headers and 'nosniff' in headers
+    c.close()
+    return 'CSP: 0 нарушений, 3 вида внедрения заблокированы, чужой фрейм пуст'
+
+def test_xss_probes(x):
+    """Вредные данные в хранилище и от «сервера» не исполняются и не ломают экраны."""
+    evil = '<img src=x onerror="window.__xss=1">'
+    payload = {'v': 2, 'device': 'dabcdefgh', 'prefs': {'lang': evil, 'goal': evil, 'remind': {'days': [evil], 'time': evil}},
+               'xp': {'dabcdefgh': evil}, 'lv': {'digits': {'v': evil, 'at': 1}}, 'best': {'digits': evil}, 'last': {'digits': {'score': evil, 'acc': evil, 'lv': evil, 'at': 1}},
+               'first': {'digits': {'v': evil}}, 'duel': {evil: 5}, 'badges': {evil: {'at': 1}}, 'trained': evil, 'puzzle': {evil: 1},
+               'account': {'email': evil + '@x.kz', 'token': evil}, 'onb': {'done': True, 'at': 1}, '__proto__': {'polluted': 1}}
+    pg = x.page(init="localStorage.setItem('zerde-v2', " + json.dumps(json.dumps(payload)) + ")")
+    for js in ("__z.show('home')", "__z.show('stats')", "__z.show('set')", "__z.openPre('digits')", "__z.show('sci')"):
+        pg.evaluate(js); pg.wait_for_timeout(50)
+    assert pg.evaluate("window.__xss") is None and pg.evaluate("({}).polluted") is None
+    assert pg.evaluate("document.querySelectorAll('img').length") == 0
+    s = pg.evaluate("({lang: __z.S.prefs.lang, lv: __z.state.lvOf(__z.S, 'digits'), acc: __z.S.account, duel: Object.keys(__z.S.duel).length})")
+    assert s == {'lang': 'ru', 'lv': 1, 'acc': None, 'duel': 0}, s
+    # «сервер» вернул вредные строки таблицы дуэли
+    pg.goto(f'file://{DIST}/zerde.html?flags=board'); pg.wait_for_timeout(200)
+    pg.evaluate("""() => { localStorage.setItem('zerde-mock-server', JSON.stringify({v: 2, users: {}, codes: {}, sent: {}, sessions: {}, boards: {'QS6-4821': {
+        devil0000: {score: '<img src=x onerror="window.__xss=2">', acc: '<b>9</b>', at: 1}, '<script>': {score: 1}}}})); __z.S.onb = {done: true, at: 1}; __z.show('home'); }""")
+    pg.fill('#duelIn', 'QS6-4821'); pg.click('#duelGo'); pg.wait_for_timeout(100); pg.evaluate('__z.finish()'); pg.wait_for_timeout(300)
+    assert pg.evaluate("window.__xss") is None and pg.evaluate("document.querySelectorAll('#board img, #board b b').length") == 0
+    return 'хранилище и таблица дуэли — без исполнения'
+
+def test_foolproof(x):
+    """Защита от дурака: код из сообщения и русской раскладки, подтверждение выхода, две вкладки, удаление в другой вкладке."""
+    pg = x.page(); done_onb(pg); pg.evaluate("__z.show('home')")
+    pg.fill('#duelIn', 'Зерде · дуэль QS6-4821 · Быстрые примеры: 45 очков, точность 90%')
+    assert 'QS6-4821' in pg.inner_text('#duelHint') and 'Быстрые примеры' in pg.inner_text('#duelHint')
+    pg.fill('#duelIn', 'ЙЫ6-4821'); assert 'QS6-4821' in pg.inner_text('#duelHint')
+    pg.click('#duelGo'); pg.wait_for_timeout(100); assert pg.inner_text('#pLv') == 'QS6-4821'
+    pg.click('#quit'); assert pg.is_visible('#home'), 'без ответов — выход сразу'
+    pg.evaluate("__z.start('chain', {lv: 1})"); pg.wait_for_timeout(80); pg.evaluate("__z.run.n = 1")
+    pg.click('#quit'); assert pg.is_visible('#play') and 'ещё раз' in pg.inner_text('#pMsg'), 'первое нажатие — предупреждение'
+    pg.click('#quit'); assert pg.is_visible('#home'), 'второе — выход'
+    # две вкладки: прогресс из одной не теряется в другой
+    a = pg; b = a.context.new_page(); b.goto(a.url); b.wait_for_timeout(250)
+    a.evaluate("__z.start('digits', {lv: 2})"); a.wait_for_timeout(80); a.evaluate("__z.run.n = 3; __z.run.score = 30; __z.finish()"); a.wait_for_timeout(150)
+    b.evaluate("__z.start('speed', {lv: 2})"); b.wait_for_timeout(80); b.evaluate("__z.run.n = 3; __z.run.score = 30; __z.finish()"); b.wait_for_timeout(150)
+    plays = b.evaluate("({d: __z.state.playsN(__z.S, 'digits'), s: __z.state.playsN(__z.S, 'speed')})")
+    assert plays == {'d': 1, 's': 1}, f'вторая вкладка затёрла прогресс первой: {plays}'
+    # удаление данных во второй вкладке не «воскрешается» первой
+    b.click('#toMenu'); b.click('#setBtn'); b.click('#wipeBtn'); b.click('#wipeBtn'); b.wait_for_timeout(250)
+    a.wait_for_timeout(250)
+    assert a.evaluate("__z.state.totalPlays(__z.S)") == 0, 'первая вкладка вернула удалённые данные'
+    a.click('#toMenu') if a.is_visible('#toMenu') else None
+    a.evaluate("__z.start('pairs', {lv: 1})"); a.wait_for_timeout(80); a.evaluate("__z.finish()"); a.wait_for_timeout(100)
+    assert a.evaluate("JSON.parse(localStorage.getItem('zerde-v2')).plays.digits") is None
+    return 'код из сообщения и раскладки, выход в 2 нажатия, 2 вкладки без потерь'
+
+def test_save_failure(x):
+    """Память браузера заполнена: человек видит предупреждение, игра продолжается."""
+    pg = x.page(init="const _s = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'zerde-v2' && window.__full) throw new DOMException('full', 'QuotaExceededError'); return _s.call(this, k, v); };")
+    done_onb(pg); pg.evaluate("window.__full = true")
+    pg.evaluate("__z.start('digits', {lv: 2})"); pg.wait_for_timeout(80); pg.evaluate("__z.finish()"); pg.wait_for_timeout(150)
+    assert pg.is_visible('#res') and 'Не удалось сохранить' in pg.inner_text('#toasts')
+    return 'предупреждение показано'
 
 TESTS = [v for k, v in list(globals().items()) if k.startswith('test_')]
 

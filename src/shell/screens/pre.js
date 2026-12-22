@@ -51,6 +51,7 @@ export function openPre(id) {
   });
   $('#preBack').onclick = () => app.show('home');
   $('#preGo').onclick = () => {
+    const S = app.S; // the live state at click time (another tab may have updated it)
     const before = lvOf(S, id) || 1;
     if (lv !== before) track('level_change_manual', { game_id: id, level_from: before, level: lv, stage: tierOf(id, lv) + 1 });
     setLv(S, id, lv); S.prefs.auto = { ...S.prefs.auto, [id]: $('#autoLv').checked }; setPref(S, 'auto', S.prefs.auto);

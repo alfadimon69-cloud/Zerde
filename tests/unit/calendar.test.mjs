@@ -40,3 +40,10 @@ test('ссылка Google Календаря — тот же повтор и в�
   assert.equal(u.searchParams.get('dates'), '20261224T193000/20261224T194000');
   assert.equal(u.searchParams.get('text'), 'Зерде');
 });
+
+test('календарь отвергает неверные дни и время', () => {
+  for (const bad of [{ days: [7] }, { days: [-1] }, { days: ['1'] }, { days: [1.5] }, { days: [1], time: '24:00' }, { days: [1], time: '7:5' }, { days: [1], time: '<b>' }, { days: null }])
+    assert.throws(() => makeIcs({ time: '19:00', title: 'a', text: 'b', now, ...bad }), JSON.stringify(bad));
+  const long = makeIcs({ days: [1], time: '21:00', title: 'x'.repeat(5000), text: 'y', now });
+  assert.ok(long.length < 2000, 'длинный текст обрезается');
+});

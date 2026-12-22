@@ -1,5 +1,5 @@
 // Game sandbox (team PL, task PL-4): run one game without the app — level, language, mode, calm mode, seed.
-// URL: sandbox.html?game=digits&lv=5&lang=kz&mode=duel&seed=4821&calm=1&rounds=3
+// URL: sandbox.html?game=digits&lv=5&lang=en&mode=duel&seed=4821&calm=1&rounds=3
 // Uses a throwaway in-memory state: never reads or writes the user's progress.
 import { $, esc, clamp } from '../shared/util.js';
 import { t, setLang, curLang, LANGS, gameName, gameRule, tierName, tierText } from '../shared/i18n.js';
@@ -12,12 +12,12 @@ import { courseById } from '../courses/index.js';
 const q = new URLSearchParams(location.search);
 const opt = {
   game: G[q.get('game')] ? q.get('game') : 'digits',
-  lv: +q.get('lv') || 1,
+  lv: Math.min(99, Math.max(1, Math.round(+q.get('lv')) || 1)),
   lang: LANGS.includes(q.get('lang')) ? q.get('lang') : 'ru',
   mode: ['free', 'fixed', 'duel', 'daily', 'lesson'].includes(q.get('mode')) ? q.get('mode') : 'free',
-  seed: +q.get('seed') || 4821,
+  seed: Math.min(9999, Math.max(1000, Math.round(+q.get('seed')) || 4821)),
   calm: q.get('calm') === '1',
-  rounds: +q.get('rounds') || 0,
+  rounds: Math.min(50, Math.max(0, Math.round(+q.get('rounds')) || 0)),
 };
 const S = fresh('dsandbox0');
 const log = (name, data) => { const el = $('#log'); el.textContent = `${new Date().toLocaleTimeString()} ${name} ${JSON.stringify(data)}\n` + el.textContent; };
@@ -33,14 +33,15 @@ function bar() {
     <label class="tog"><input type="checkbox" id="sCalm" ${opt.calm ? 'checked' : ''}><span><b>Спокойный режим</b></span></label>
     <button class="big" id="sGo">Запустить</button>`;
   $('#sGo').onclick = () => {
-    Object.assign(opt, { game: $('#sGame').value, lv: +$('#sLv').value || 1, lang: $('#sLang').value, mode: $('#sMode').value, seed: +$('#sSeed').value || 4821, rounds: +$('#sRounds').value || 0, calm: $('#sCalm').checked });
+    const n = (v, lo, hi, d) => Math.min(hi, Math.max(lo, Math.round(+v) || d));
+    Object.assign(opt, { game: G[$('#sGame').value] ? $('#sGame').value : 'digits', lv: n($('#sLv').value, 1, 99, 1), lang: LANGS.includes($('#sLang').value) ? $('#sLang').value : 'ru', mode: $('#sMode').value, seed: n($('#sSeed').value, 1000, 9999, 4821), rounds: n($('#sRounds').value, 0, 50, 0), calm: $('#sCalm').checked });
     history.replaceState(null, '', '?' + new URLSearchParams({ game: opt.game, lv: opt.lv, lang: opt.lang, mode: opt.mode, seed: opt.seed, calm: opt.calm ? 1 : 0, rounds: opt.rounds }));
     run();
   };
 }
 
 function run() {
-  stopRun(); setLang(opt.lang); document.documentElement.lang = { ru: 'ru', kz: 'kk', en: 'en' }[curLang()];
+  stopRun(); setLang(opt.lang); document.documentElement.lang = { ru: 'ru', en: 'en' }[curLang()];
   S.prefs.calm = opt.calm; document.body.classList.toggle('calm', opt.calm);
   const g = G[opt.game], lv = clamp(opt.lv, 1, g.max), o = { lv };
   if (opt.rounds) o.rounds = opt.rounds;

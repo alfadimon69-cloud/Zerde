@@ -80,7 +80,7 @@ test('pct, seq: 4 разных варианта, ответ среди них', 
     const q = G[id].gen(lv);
     assert.equal(q.opts.length, 4); assert.equal(new Set(q.opts).size, 4);
     assert.ok(q.ans >= 0 && q.ans < 4);
-    if (id === 'pct') for (const l of ['ru', 'kz', 'en']) assert.ok(q.q[l] && !/NaN|undefined/.test(q.q[l]));
+    if (id === 'pct') for (const l of ['ru', 'en']) assert.ok(q.q[l] && !/NaN|undefined/.test(q.q[l]));
     if (id === 'seq') assert.equal(q.shown.length, 5);
   });
 });
@@ -118,9 +118,9 @@ test('sudoku: единственное решение и решение совп
   }
 });
 
-test('pct: валюта по языку (₸ для ru/kz, $ для en) и целые ответы во всех типах задач (MA-4)', async () => {
+test('pct: валюта по языку (₸ для ru, $ для en) и целые ответы во всех типах задач (MA-4)', async () => {
   const { setLang } = await import('../../src/shared/i18n.js');
-  for (const [lang, cur] of [['ru', '₸'], ['kz', '₸'], ['en', '$']]) {
+  for (const [lang, cur] of [['ru', '₸'], ['en', '$']]) {
     setLang(lang);
     each(G.pct, lv => {
       const q = G.pct.gen(lv), right = q.opts[q.ans];

@@ -39,3 +39,13 @@ test('validateDuelResult принимает честные и отклоняет
   for (const [r, reason] of bad) assert.equal(validateDuelResult(r).reason, reason, JSON.stringify(r));
   assert.ok(maxScore(parseCode('QS6-4821')) > 0);
 });
+
+test('findCode: код из любого текста, раскладки и похожих букв; сервер остаётся строгим', async () => {
+  const { findCode } = await import('../../src/shell/duel.js');
+  const ok = { 'QS6-4821': 'QS6-4821', ' qs 6 4821 ': 'QS6-4821', 'Зерде · дуэль QS6-4821 · Быстрые примеры: 45 очков': 'QS6-4821',
+    'ЙЫ6-4821': 'QS6-4821', 'СЕ3-1234': 'CE3-1234', 'ВЫ7—1234': 'DS7-1234', 'ds7–1234': 'DS7-1234', 'Код: ML12 1000.': 'ML12-1000' };
+  for (const [s, c] of Object.entries(ok)) assert.equal(findCode(s)?.code, c, s);
+  for (const s of ['', 'abc', 'XX6-4821', 'QS6-48210', 'QS99-1234', 'QS0-1234', null, undefined, 42, '<script>QS6-4821'.repeat(0)]) assert.equal(findCode(s), null, String(s));
+  assert.equal(findCode('x'.repeat(10000) + 'QS6-4821'), null, 'длинный ввод обрезается — без зависаний');
+  assert.equal(parseCode('Зерде · дуэль QS6-4821'), null, 'сервер принимает только точный код');
+});

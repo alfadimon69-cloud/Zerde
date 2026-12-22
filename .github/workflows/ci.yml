@@ -4,11 +4,14 @@ on:
   pull_request:
   push:
     branches: [main]
+permissions:
+  contents: read   # least privilege: the workflow only reads the code
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4   # pin actions to commit SHAs once the repository exists (docs/security.md)
+        with: { persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Build, static checks, unit tests

@@ -12,6 +12,29 @@ export function parseCode(s) {
   return { id, lv, seed: +m[3], code: `${m[1]}${lv}-${m[3]}` };
 }
 
+// Lenient search for a code in anything a person pastes or types (UI only; the server uses strict parseCode):
+// the whole share message, lower case, spaces, an en dash, Cyrillic look-alike letters (C, E, M typed in Cyrillic)
+// or the Russian keyboard layout (the keys for QS pressed while the layout is Russian).
+const HOMOGLYPH = { А: 'A', В: 'B', С: 'C', Е: 'E', Н: 'H', К: 'K', М: 'M', О: 'O', Р: 'P', Т: 'T', Х: 'X', У: 'Y' };
+const RU_LAYOUT = 'йцукенгшщзфывапролдячсмить';
+const EN_LAYOUT = 'qwertyuiopasdfghjklzxcvbnm';
+const toLatin = (s, table) => s.replace(/[А-Яа-яЁё]/g, ch => table(ch) || ch);
+export function findCode(text) {
+  const s = String(text ?? '').slice(0, 500);
+  const variants = [
+    s,
+    toLatin(s, ch => HOMOGLYPH[ch.toUpperCase()]),
+    toLatin(s, ch => { const i = RU_LAYOUT.indexOf(ch.toLowerCase()); return i >= 0 ? EN_LAYOUT[i] : null; }),
+  ];
+  for (const v of variants) {
+    const re = /(?:^|[^A-Z])([A-Z]{2})\s*(\d{1,2})\s*[-–—]?\s*(\d{4})(?!\d)/g;
+    const up = v.toUpperCase();
+    let m;
+    while ((m = re.exec(up))) { const d = parseCode(`${m[1]}${m[2]}-${m[3]}`); if (d) return d; }
+  }
+  return null;
+}
+
 export function makeDuel(id, lv, rand = Math.random) {
   const seed = 1000 + Math.floor(rand() * 9000);
   return parseCode(`${ABBR[id]}${clamp(lv || 1, 1, G[id].max)}-${seed}`);

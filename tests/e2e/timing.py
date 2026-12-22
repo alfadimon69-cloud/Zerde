@@ -36,7 +36,7 @@ PROBE = r"""(lv) => new Promise(done => {
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-    pg = b.new_page(); pg.goto(URL); pg.wait_for_timeout(300)
+    pg = b.new_page(); pg.goto(URL + '?flags=test'); pg.wait_for_timeout(300)
     pg.evaluate("() => { __z.S.onb = {done: true, at: 1}; }")
     rows = []
     for lv in range(1, 21):

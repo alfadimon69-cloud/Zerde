@@ -1,6 +1,6 @@
 {
   "name": "zerde",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Зерде — тренажёр памяти, счёта, логики и внимания (RU/KZ/EN)",
   "type": "module",

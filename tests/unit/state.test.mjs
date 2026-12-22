@@ -10,10 +10,10 @@ const V1 = {
   sess: { '2026-12-14': 3, '2026-12-15': 4 }, first: { digits: 3 }, course: { 1: 1, 2: 1 }, duel: { 'QS6-4821': 160 }, auto: { speed: false }, top: { digits: 8 },
 };
 
-test('migrateV1 переносит всё без потерь', () => {
+test('migrateV1 переносит всё без потерь (казахский язык → русский)', () => {
   const S = st.migrateV1(V1, 'dtest0001', 1000);
   assert.equal(S.v, 2); assert.equal(S.device, 'dtest0001');
-  assert.deepEqual([S.prefs.lang, S.prefs.mute, S.prefs.goal, S.prefs.calm, S.prefs.auto], ['kz', true, 2, true, { speed: false }]);
+  assert.deepEqual([S.prefs.lang, S.prefs.mute, S.prefs.goal, S.prefs.calm, S.prefs.auto], ['ru', true, 2, true, { speed: false }]);
   assert.equal(S.onb.done, true);
   assert.equal(st.xpTotal(S), 840);
   assert.equal(st.dayXp(S, '2026-12-14'), 120); assert.equal(st.sessN(S, '2026-12-15'), 4);

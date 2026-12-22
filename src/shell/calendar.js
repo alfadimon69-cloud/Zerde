@@ -6,7 +6,7 @@ import { pad } from '../shared/util.js';
 const BYDAY = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']; // index 0 = Monday
 
 // Text escaping per RFC 5545
-export const icsText = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+export const icsText = s => String(s).slice(0, 500).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 
 // Line folding: at most 75 bytes, continuation lines start with a space
 export function fold(line) {
@@ -26,6 +26,8 @@ const local = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())
 
 // First occurrence — the nearest selected weekday starting today (today only if the time is still ahead)
 export function firstOccurrence(days, time, now = new Date()) {
+  if (!Array.isArray(days) || !days.length || days.some(d => !Number.isInteger(d) || d < 0 || d > 6)) throw new Error('нужны дни недели 0–6');
+  if (typeof time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error('время в формате ЧЧ:ММ');
   const [hh, mm] = time.split(':').map(Number);
   const sorted = [...new Set(days)].sort((a, b) => a - b);
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);

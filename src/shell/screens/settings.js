@@ -49,8 +49,8 @@ export function renderSet() {
 
 function saveRemind() {
   const S = app.S;
-  const days = [...document.querySelectorAll('input[name=remDay]:checked')].map(x => +x.value);
-  const time = $('#remTime').value || '19:00';
+  const days = [...document.querySelectorAll('input[name=remDay]:checked')].map(x => +x.value).filter(d => Number.isInteger(d) && d >= 0 && d <= 6);
+  const raw = $('#remTime').value, time = /^([01]\d|2[0-3]):[0-5]\d$/.test(raw) ? raw : '19:00';
   setPref(S, 'remind', { days, time }); app.save();
   return { days, time };
 }
@@ -63,11 +63,12 @@ export function initSettings() {
     if (e.target.closest('#remAdd')) {
       const { days, time } = saveRemind();
       if (!days.length) { $('#remMsg').textContent = t('remNoDays'); return; }
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) { $('#remMsg').textContent = t('remTime'); return; }
       const ev = { days, time, title: t('remEvent'), text: t('remEventText'), url: /^https?:/.test(location.protocol) ? location.origin + location.pathname : '' };
       download('zerde.ics', makeIcs(ev), 'text/calendar;charset=utf-8').then(r => { if (r !== 'declined') $('#remMsg').textContent = t('remDone'); });
       // downloads are blocked in some embedded viewers: always offer the calendar link as well (a plain link opens outside)
       const alt = $('#remAlt'); alt.hidden = false;
-      alt.innerHTML = `<span class="sub">${esc(t('remHint'))}</span> <a href="${esc(googleCalendarUrl(ev))}" target="_blank" rel="noopener">${esc(t('remGoogle'))}</a>`;
+      alt.innerHTML = `<span class="sub">${esc(t('remHint'))}</span> <a href="${esc(googleCalendarUrl(ev))}" target="_blank" rel="noopener noreferrer">${esc(t('remGoogle'))}</a>`;
       track('reminder_set', { days: days.length, time });
     } else if (e.target.closest('#exportBtn')) {
       download(`zerde-${dayKey()}.json`, exportJson(S, { version: app.version }), 'application/json');
@@ -98,6 +99,9 @@ export function initSettings() {
   });
   el.addEventListener('submit', async e => {
     e.preventDefault();
+    const btn = e.target.querySelector('button');
+    if (btn && btn.disabled) return; // a second tap while the first request is running
+    if (btn) { btn.disabled = true; setTimeout(() => { if (btn.isConnected) btn.disabled = false; }, 1500); }
     if (e.target.id === 'accReq') {
       const email = $('#accEmailIn').value.trim(), r = await requestCode(email);
       if (!r.ok) { $('#accMsg').textContent = r.error === 'rate' ? t('accRate') : t('accBadEmail'); return; }

@@ -6,14 +6,23 @@
 //  • records — max, daily puzzle time — min, first game and badges — earliest write.
 // The v1 key ("zerde-v1") is not deleted on migration — rollback stays possible.
 import { dayKey } from '../shared/util.js';
+import { LANGS } from '../shared/i18n.js';
+import { sanitize } from './sanitize.js';
 
 export const KEY = 'zerde-v2';
 export const KEY_V1 = 'zerde-v1';
 export const VERSION = 2;
 
-export function newDeviceId(rand = Math.random) {
-  const abc = 'abcdefghijkmnpqrstuvwxyz23456789';
+// Random id of this device. Uses the browser's cryptographic generator when available (ids must not collide or be guessable).
+export function newDeviceId(rand) {
+  const abc = 'abcdefghijkmnpqrstuvwxyz23456789'; // 32 symbols → 40 bits
   let s = 'd';
+  if (!rand && typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const b = crypto.getRandomValues(new Uint8Array(8));
+    for (let i = 0; i < 8; i++) s += abc[b[i] & 31];
+    return s;
+  }
+  rand = rand || Math.random;
   for (let i = 0; i < 8; i++) s += abc[Math.floor(rand() * abc.length)];
   return s;
 }
@@ -57,7 +66,7 @@ export function migrateV1(o, device = newDeviceId(), now = Date.now()) {
   const S = fresh(device);
   const num = x => (Number.isFinite(+x) ? +x : 0);
   S.prefs = {
-    lang: ['ru', 'kz', 'en'].includes(o.lang) ? o.lang : 'ru', mute: !!o.mute, goal: [2, 3, 5].includes(o.goal) ? o.goal : 3,
+    lang: LANGS.includes(o.lang) ? o.lang : 'ru', mute: !!o.mute, goal: [2, 3, 5].includes(o.goal) ? o.goal : 3,
     calm: !!o.calm, auto: { ...(o.auto || {}) }, remind: { days: [], time: '19:00' }, at: now,
   };
   S.onb = { done: !!o.onb, at: o.onb ? now : 0 };
@@ -74,22 +83,11 @@ export function migrateV1(o, device = newDeviceId(), now = Date.now()) {
   for (const n in o.course || {}) if (o.course[n]) S.course['loci.' + n] = 1;
   for (const c in o.duel || {}) if (o.duel[c] != null) S.duel[c] = num(o.duel[c]);
   S.trained = typeof o.trained === 'string' ? o.trained : '';
-  return S;
+  return sanitize(S, () => device);
 }
 
-// Bring any loaded object to the full v2 schema (new fields in future versions do not break old data)
-export function normalize(o) {
-  const S = fresh(o && typeof o.device === 'string' ? o.device : undefined);
-  if (!o || typeof o !== 'object') return S;
-  for (const k of Object.keys(S)) {
-    if (o[k] == null) continue;
-    if (k === 'prefs') S.prefs = { ...S.prefs, ...o.prefs, remind: { ...S.prefs.remind, ...(o.prefs.remind || {}) } };
-    else if (S[k] && typeof S[k] === 'object' && !Array.isArray(S[k]) && typeof o[k] === 'object') S[k] = { ...S[k], ...o[k] };
-    else S[k] = o[k];
-  }
-  S.v = VERSION;
-  return S;
-}
+// Bring any loaded object to the full, validated v2 schema (unknown fields dropped, values checked — sanitize.js)
+export function normalize(o) { return sanitize(o, () => newDeviceId()); }
 
 // ── load and save ───────────────────────────────────────────────────
 // storage — an object with getItem/setItem/removeItem (localStorage or a stub in tests)

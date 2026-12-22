@@ -6,12 +6,13 @@
 //    dist/site/     — website for hosting: index.html + manifest + service worker + icons (PWA)
 // Run: node tools/build.mjs [--content-only]
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rel = f => path.relative(ROOT, f).split(path.sep).join('/');
-const LANGS = ['ru', 'kz', 'en'];
+const LANGS = ['ru', 'en'];
 
 // ---------- 1. Content ----------
 export function buildContent() {
@@ -92,11 +93,29 @@ function inlineHtml(htmlFile, js, opts) {
   if (!opts.noScript) html = html.replace(/<script type="module" src="[^"]+"><\/script>/, () => `<script>\n${safe}</script>`);
   html = html.replace('__BUILD__', version);
   if (pwa) {
+    // Hosted site only: refuse to run inside someone else's frame (clickjacking), register the service worker,
+    // and pin every inline script by hash in a Content-Security-Policy (an injected script would not run)
+    // Browsers may silently refuse the top-level redirect, so the page hides itself first: nothing to click in a foreign frame
+    const guard = "if(window.top!==window.self){document.documentElement.style.setProperty('display','none','important');try{window.top.location.replace(window.self.location.href)}catch(e){}}";
+    const swReg = "if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}";
     html = html.replace('</head>', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icons/icon-192.png">\n<meta name="theme-color" content="#ff5b3a">\n</head>');
-    html = html.replace('</body>', "<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>\n</body>");
+    html = html.replace('</body>', `<script>${swReg}</script>\n</body>`);
+    html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<script>${guard}</script>`);
+    const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${crypto.createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
+    opts.csp = cspFor(hashes);
+    html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${opts.csp}">`);
   }
   if (/<script type="module"/.test(html)) throw new Error('В сборке остался модульный скрипт');
   return html;
+}
+
+// Content-Security-Policy of the hosted site (docs/security.md). Styles allow inline because the UI sets style attributes.
+export function cspFor(scriptHashes, { frameAncestors = false } = {}) {
+  return [
+    "default-src 'none'", `script-src ${scriptHashes.join(' ')}`, "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    'font-src https://fonts.gstatic.com', "img-src 'self' data: blob:", "connect-src 'self'", "manifest-src 'self'", "worker-src 'self'",
+    "base-uri 'none'", "form-action 'none'", "object-src 'none'", "frame-src 'none'", ...(frameAncestors ? ["frame-ancestors 'none'"] : []),
+  ].join('; ');
 }
 
 export function build({ version } = {}) {
@@ -109,7 +128,8 @@ export function build({ version } = {}) {
   fs.rmSync(dist, { recursive: true, force: true });
   fs.mkdirSync(path.join(dist, 'site/icons'), { recursive: true });
   fs.writeFileSync(path.join(dist, 'zerde.html'), inlineHtml(path.join(ROOT, 'index.html'), code, { version }));
-  fs.writeFileSync(path.join(dist, 'site/index.html'), inlineHtml(path.join(ROOT, 'index.html'), code, { version, pwa: true }));
+  const siteOpts = { version, pwa: true };
+  fs.writeFileSync(path.join(dist, 'site/index.html'), inlineHtml(path.join(ROOT, 'index.html'), code, siteOpts));
   fs.writeFileSync(path.join(dist, 'sandbox.html'), inlineHtml(path.join(ROOT, 'sandbox.html'), sandbox.code, { version }));
   // Component showcase for DS (docs/components.html → dist/components.html with styles inlined)
   fs.writeFileSync(path.join(dist, 'components.html'), inlineHtml(path.join(ROOT, 'docs/components.html'), '', { version, noScript: true }));
@@ -120,6 +140,21 @@ export function build({ version } = {}) {
   }
   const sw = fs.readFileSync(path.join(dist, 'site/sw.js'), 'utf8').replace('__VERSION__', version);
   fs.writeFileSync(path.join(dist, 'site/sw.js'), sw);
+  // HTTP security headers for hosts that read a _headers file (Netlify, Cloudflare Pages); GitHub Pages ignores it
+  const hashes = siteOpts.csp.match(/'sha256-[^']+'/g);
+  fs.writeFileSync(path.join(dist, 'site/_headers'), [
+    '/*',
+    `  Content-Security-Policy: ${cspFor(hashes, { frameAncestors: true })}`,
+    '  X-Frame-Options: DENY',
+    '  X-Content-Type-Options: nosniff',
+    '  Referrer-Policy: no-referrer',
+    '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()',
+    '  Cross-Origin-Opener-Policy: same-origin',
+    '  Strict-Transport-Security: max-age=31536000; includeSubDomains',
+    '/sw.js',
+    '  Cache-Control: no-cache',
+    '',
+  ].join('\n'));
   return { version, modules: modules.length, bytes: fs.statSync(path.join(dist, 'zerde.html')).size };
 }
 

@@ -5,14 +5,15 @@ import { t, LANGS, setLang, curLang, gameName, gameRule, tierName } from '../sha
 import { setTimeFactor } from '../shared/timing.js';
 import { setMuted } from '../shared/sound.js';
 import { countSol } from '../games/logic/sudoku.js';
-import { load, xpTotal, lvOf, setPref } from './state.js';
+import { load, xpTotal, lvOf, setPref, fresh, KEY } from './state.js';
 import * as state from './state.js';
-import { G, todayTrio, tierOf } from './registry.js';
+import { G, IDS, todayTrio, tierOf } from './registry.js';
+import { setLimits } from './sanitize.js';
 import { initEngine, startGame, stopRun, current, inDuel, _debug } from './engine.js';
 import { applyFinish } from './progress.js';
 import { award } from './badges.js';
 import { weekNow } from './week.js';
-import { parseCode, makeDuel } from './duel.js';
+import { parseCode, makeDuel, findCode } from './duel.js';
 import { initFlags, flag } from './flags.js';
 import { initAnalytics, track } from './analytics.js';
 import { renderHome } from './screens/home.js';
@@ -21,13 +22,14 @@ import { openPre } from './screens/pre.js';
 import { renderResult } from './screens/results.js';
 import { renderStats } from './screens/stats.js';
 import { renderSet, initSettings } from './screens/settings.js';
-import { initHostDownloads } from './ui.js';
+import { initHostDownloads, toast } from './ui.js';
 import { renderSci } from './screens/science.js';
 import { openLesson } from './screens/lesson.js';
 import { COURSES } from '../courses/index.js';
 import { openPlacement } from './screens/place.js';
 
 // ── startup ─────────────────────────────────────────────────────────
+setLimits({ games: Object.fromEntries(IDS.map(id => [id, G[id].max])) }); // levels are clamped to each game's range
 app.storage = pickStorage();
 const build = (document.querySelector('meta[name=zerde-build]') || {}).content || '';
 app.version = !build || build.startsWith('__') ? 'dev' : build;
@@ -35,6 +37,9 @@ initFlags(location.search, app.storage);
 initAnalytics({ storage: app.storage, version: app.version, debug: flag('debug') });
 const loaded = load(app.storage);
 app.S = loaded.S;
+try { app.lastRaw = app.storage.getItem(KEY); } catch (e) { app.lastRaw = null; }
+let saveWarned = false;
+app.onSaveFail = () => { if (!saveWarned) { saveWarned = true; toast(t('saveFail'), 'warn'); track('save_fail', {}); } };
 if (loaded.from === 'v1') { award(app.S); app.save(); } // badges for past achievements — without popups
 setLang(app.S.prefs.lang);
 setMuted(app.S.prefs.mute);
@@ -63,7 +68,7 @@ function renderTop() {
   $('#goalPill').title = t('weekGoal');
   $('#goalPill').setAttribute('aria-label', `${t('weekGoal')}: ${t('weekProg', { n: w, g: goal })}`);
   $('#xpN').textContent = state.xpTotal(S).toLocaleString(curLang() === 'en' ? 'en-US' : 'ru-RU');
-  $('#langBtn').textContent = { ru: 'RU', kz: 'KZ', en: 'EN' }[curLang()];
+  $('#langBtn').textContent = { ru: 'RU', en: 'EN' }[curLang()];
   document.body.classList.toggle('calm', !!S.prefs.calm);
   setMuted(S.prefs.mute);
 }
@@ -85,6 +90,7 @@ function start(id, opt = {}) {
 const modeOf = r => (r.daily ? 'daily' : r.duel ? 'duel' : r.lesson ? 'lesson' : r.placement ? 'placement' : r.queue ? 'training' : 'free');
 
 function onFinish(sum) {
+  app.reloadIfChanged(); // another tab may have saved progress while this game was running
   const S = app.S, goal = S.prefs.goal, weekBefore = weekNow(S);
   const out = applyFinish(S, sum);
   app.save(); renderTop();
@@ -103,7 +109,7 @@ function startTraining() {
 }
 
 function applyLang() {
-  document.documentElement.lang = { ru: 'ru', kz: 'kk', en: 'en' }[curLang()];
+  document.documentElement.lang = { ru: 'ru', en: 'en' }[curLang()];
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll('[data-t-label]').forEach(e => e.setAttribute('aria-label', t(e.dataset.tLabel)));
   $('#ver').textContent = t('versionLbl', { v: app.version });
@@ -118,6 +124,7 @@ function changeLang(l) {
   setLang(l); setPref(app.S, 'lang', curLang()); app.save();
   track('lang_change', { lang: curLang() });
   applyLang();
+if (app.memoryOnly) toast(t('noStorage'), 'warn');
 }
 
 Object.assign(app, {
@@ -127,14 +134,35 @@ Object.assign(app, {
   reload: () => { show('home'); applyLang(); },
 });
 
+// A game that throws must not freeze the app: stop it, go home, keep progress
+function onGameError(id) {
+  track('game_error', { game_id: id });
+  stopRun(); show('home'); toast(t('gameError'), 'warn');
+}
+
 initEngine(
   { play: views.play, stage: $('#stage'), msg: $('#pMsg'), bar: $('#pBar'), info: $('#pInfo'), lv: $('#pLv'), res: $('#res') },
-  { finish: onFinish, round: e => track('round_result', { game_id: e.id, level: e.lv, ok: e.ok, ms: e.ms }), calm: () => !!app.S.prefs.calm, levelLabel: (id, lv) => { const i = tierOf(id, lv); return t('tierLabel', { n: i + 1, name: tierName(i) }); } },
+  { finish: onFinish, error: onGameError, round: e => track('round_result', { game_id: e.id, level: e.lv, ok: e.ok, ms: e.ms }), calm: () => !!app.S.prefs.calm, levelLabel: (id, lv) => { const i = tierOf(id, lv); return t('tierLabel', { n: i + 1, name: tierName(i) }); } },
 );
 initSettings();
 initHostDownloads();
 
-// ── events ──────────────────────────────────────────────────────────
+// ── events ─────────────────────────────────────────────────────────
+// Before any user action, adopt what another tab may have saved — so this tab never overwrites newer progress
+for (const ev of ['click', 'submit', 'change']) document.addEventListener(ev, () => { if (app.reloadIfChanged()) { setLang(app.S.prefs.lang); renderTop(); } }, true);
+// Another tab saved or deleted data
+addEventListener('storage', e => {
+  if (e.key !== null && e.key !== KEY) return;
+  let raw = null;
+  try { raw = app.storage.getItem(KEY); } catch (err) { return; }
+  if (raw == null) {
+    if (app.lastRaw == null) return;
+    // deleted elsewhere: drop our copy too, or the next save would bring deleted data back
+    const lang = curLang(); app.S = fresh(); app.S.prefs.lang = lang; app.lastRaw = null;
+    toast(t('dataGone')); if (view !== 'play') show('home'); renderTop(); return;
+  }
+  if (app.reloadIfChanged()) { setLang(app.S.prefs.lang); applyLang(); }
+});
 document.addEventListener('click', e => {
   const b = e.target.closest('.seg button'); if (!b) return;
   const S = app.S, k = b.parentElement.dataset.seg, v = b.dataset.v;
@@ -159,15 +187,34 @@ $('#home').addEventListener('click', e => {
     track('duel_create', { game_id: id, level: d.lv }); start(d.id, { duel: d }); return;
   }
   if (e.target.closest('#duelGo')) {
-    const d = parseCode($('#duelIn').value);
+    const d = findCode($('#duelIn').value);
     if (!d) { $('#duelErr').textContent = t('duelBad'); track('duel_code_bad', {}); return; }
     track('duel_accept', { game_id: d.id, level: d.lv }); start(d.id, { duel: d });
   }
 });
 $('#home').addEventListener('keydown', e => { if (e.target.id === 'duelIn' && e.key === 'Enter') $('#duelGo').click(); });
+// Live hint while typing or pasting a duel code: which game and level it opens
+$('#home').addEventListener('input', e => {
+  if (e.target.id !== 'duelIn') return;
+  const d = findCode(e.target.value);
+  $('#duelHint').textContent = d ? t('duelFound', { c: d.code, g: gameName(d.id), lv: d.lv }) : '';
+  $('#duelErr').textContent = '';
+});
 $('#trainBtn').onclick = startTraining;
 $('#pzBtn').onclick = () => start('sudoku', { daily: true });
-$('#quit').onclick = () => { const r = current(); if (r) track('game_quit', { game_id: r.id, level: r.lv, n: r.n, mode: modeOf(r) }); stopRun(); show('home'); };
+// Leaving a game that is under way takes a second tap (a stray tap must not throw away a game)
+$('#quit').onclick = e => {
+  const r = current(), btn = e.currentTarget;
+  if (r && !r.ended && r.n > 0 && btn.dataset.armed !== '1') {
+    btn.dataset.armed = '1'; btn.classList.add('armed');
+    const m = $('#pMsg'); m.textContent = t('quitSure'); m.className = 'pmsg bad';
+    setTimeout(() => { btn.dataset.armed = ''; btn.classList.remove('armed'); }, 3000);
+    return;
+  }
+  btn.dataset.armed = ''; btn.classList.remove('armed');
+  if (r) track('game_quit', { game_id: r.id, level: r.lv, n: r.n, mode: modeOf(r) });
+  stopRun(); show('home');
+};
 $('#pLv').onclick = () => { const r = current(); if (r && !r.fixed && !r.placement) app.openPre(r.id); };
 document.querySelectorAll('.tab').forEach(b => { b.onclick = () => show(b.dataset.view); });
 $('#langBtn').onclick = () => changeLang(LANGS[(LANGS.indexOf(curLang()) + 1) % LANGS.length]);
@@ -175,7 +222,8 @@ $('#setBtn').onclick = () => show('set');
 $('#goalPill').onclick = () => show('stats');
 
 // ── debugging and tests (not part of the UI) ────────────────────────
-window.__z = {
+// Only with ?flags=test or ?flags=debug: in normal use nothing exposes internal state or controls to page scripts
+if (flag('test') || flag('debug')) window.__z = {
   G, COURSES, countSol, parseCode, state, version: app.version,
   get S() { return app.S; }, get run() { return current(); },
   start, openPre: id => app.openPre(id), show, finish: () => _debug.finish(),
@@ -192,5 +240,9 @@ try {
   }
 } catch (e) { /* not inside the host */ }
 
+addEventListener('error', () => track('js_error', { kind: 'error' }));
+addEventListener('unhandledrejection', () => track('js_error', { kind: 'promise' }));
+
 track('app_open', { from: loaded.from, lang: curLang(), standalone: !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) });
 applyLang();
+if (app.memoryOnly) toast(t('noStorage'), 'warn');

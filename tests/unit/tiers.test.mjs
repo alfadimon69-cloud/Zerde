@@ -1,4 +1,4 @@
-// Ступени: формулы паспорта совпадают с кодом игр, тексты есть на 3 языках (команды PL, CT)
+// Ступени: формулы паспорта совпадают с кодом игр, тексты есть на 2 языках (команды PL, CT)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import { setRng, seeded } from '../../src/shared/rng.js';
 import { tierOf, tierRange, tierStart } from '../../src/shell/registry.js';
 
 const G = Object.fromEntries(GAME_LIST.map(x => [x.game.id, x.game]));
-const content = Object.fromEntries(['ru', 'kz', 'en'].map(l => [l, JSON.parse(fs.readFileSync(new URL(`../../content/${l}.json`, import.meta.url)))]));
+const content = Object.fromEntries(['ru', 'en'].map(l => [l, JSON.parse(fs.readFileSync(new URL(`../../content/${l}.json`, import.meta.url)))]));
 const at = (lv, f) => { setRng(seeded(lv * 13 + 5)); try { return f(); } finally { setRng(null); } };
 
 test('PARAMS сверены с генераторами игр', () => {
@@ -21,11 +21,11 @@ test('PARAMS сверены с генераторами игр', () => {
   }
 });
 
-test('у каждой игры есть параметры и тексты всех 7 ступеней на 3 языках', () => {
+test('у каждой игры есть параметры и тексты всех 7 ступеней на 2 языках', () => {
   for (const id in G) {
     assert.ok(PARAMS[id], id);
     const gen = makeTexts(G[id]);
-    for (const l of ['ru', 'kz', 'en']) {
+    for (const l of ['ru', 'en']) {
       const tiers = content[l].games[id].tiers;
       assert.equal(tiers.length, 7, `${id} ${l}`);
       tiers.forEach((s, i) => { assert.ok(s && s.length > 3, `${id} ${l} ступень ${i + 1} пустая`); assert.ok(!/undefined|NaN|\{/.test(s), `${id} ${l}: ${s}`); });
@@ -35,7 +35,7 @@ test('у каждой игры есть параметры и тексты вс�
 });
 
 test('соседние ступени различаются (или честно помечены как закрепление)', () => {
-  for (const id in G) for (const l of ['ru', 'kz', 'en']) {
+  for (const id in G) for (const l of ['ru', 'en']) {
     const tiers = content[l].games[id].tiers;
     for (let i = 1; i < 7; i++) assert.notEqual(tiers[i], tiers[i - 1], `${id} ${l} ${i}`);
   }

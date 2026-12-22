@@ -1,6 +1,6 @@
 // Generator of the 7 tier descriptions for every game (teams CT + PL).
 // Takes tier boundaries from the game modules (field tiers) and difficulty parameters from PARAMS,
-// writes texts to content/{ru,kz,en}.json → games.<id>.tiers[0..6].
+// writes texts to content/{ru,en}.json → games.<id>.tiers[0..6].
 //
 //   node tools/tier-texts.mjs           — fill only empty texts (editors' changes are kept)
 //   node tools/tier-texts.mjs --force   — overwrite all texts
@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const LANGS = ['ru', 'kz', 'en'];
+const LANGS = ['ru', 'en'];
 
 // ── numbers and word forms ──────────────────────────────────────────
 const dec = (x, l) => {
@@ -29,7 +29,7 @@ const ruForm = (n, [one, few, many]) => {
 };
 // Unit after a number or range: the form follows the last number (as in «3–4 цифры», «5–6 цифр»).
 // A template object evaluates all three languages at once, so the function looks at the forms passed, not at l.
-const unit = (l, n, ru, kz, en) => Array.isArray(ru) ? ruForm(n, ru) : (n === 1 ? en[0] : en[1]);
+const unit = (l, n, ru, _unused, en) => Array.isArray(ru) ? ruForm(n, ru) : (n === 1 ? en[0] : en[1]);
 const span = (a, b, f = String) => (a === b ? f(a) : `${f(a)}–${f(b)}`);
 
 // ── difficulty parameters per level (mirror of the game code) ───────
@@ -58,22 +58,18 @@ export const PARAMS = {
 // ── templates: (params at tier start a, at tier end b, language) → text ──
 const SEQ_TYPES = {
   ru: ['прибавление', 'вычитание', 'умножение', 'два чередующихся ряда', 'растущий шаг', 'квадраты', 'Фибоначчи', '×2 и сдвиг', 'смешанные шаги'],
-  kz: ['қосу', 'азайту', 'көбейту', 'екі кезектесетін қатар', 'өсетін қадам', 'квадраттар', 'Фибоначчи', '×2 және ығысу', 'аралас қадамдар'],
   en: ['adding', 'subtracting', 'multiplying', 'two interleaved rows', 'growing step', 'squares', 'Fibonacci', '×2 plus a shift', 'mixed steps'],
 };
 const PCT_TYPES = {
   ru: ['процент от числа', 'цена со скидкой', 'счёт с чаевыми', 'на сколько процентов выросла цена', 'цена до скидки', 'две скидки подряд'],
-  kz: ['санның пайызы', 'жеңілдікпен баға', 'шайпұлмен шот', 'баға неше пайызға өсті', 'жеңілдікке дейінгі баға', 'қатарынан екі жеңілдік'],
   en: ['percent of a number', 'price after a discount', 'bill with a tip', 'by what percent a price rose', 'price before a discount', 'two discounts in a row'],
 };
 const SPEED_TIERS = {
   ru: ['+ и − в пределах 20', '+ и − с числами до 30', 'таблица умножения', 'двузначные + и −, умножение до 12×9', 'все четыре действия, трёхзначные + и −', 'умножение и деление двузначных'],
-  kz: ['20 көлеміндегі + және −', '30-ға дейінгі сандармен + және −', 'көбейту кестесі', 'екі таңбалы + және −, 12×9-ға дейін көбейту', 'төрт амал, үш таңбалы + және −', 'екі таңбалы сандарды көбейту және бөлу'],
   en: ['+ and − within 20', '+ and − with numbers up to 30', 'times tables', 'two-digit + and −, products up to 12×9', 'all four operations, three-digit + and −', 'multiplying and dividing two-digit numbers'],
 };
 const CMP_TIERS = {
   ru: ['двузначные числа', 'суммы', 'произведения', 'дроби', 'проценты от чисел'],
-  kz: ['екі таңбалы сандар', 'қосындылар', 'көбейтінділер', 'бөлшектер', 'сандардың пайыздары'],
   en: ['two-digit numbers', 'sums', 'products', 'fractions', 'percents of numbers'],
 };
 const OPS = { 2: '+ −', 3: '+ − ×', 4: '+ − × ÷' };
@@ -87,110 +83,105 @@ const listNew = (all, a, b, l) => {
 const T = {
   corsi: (a, b, l) => {
     const n = span(a.len, b.len);
-    return { ru: `Поле ${a.grid}×${a.grid}, ${n} ${unit(l, b.len, ['клетка', 'клетки', 'клеток'])}`,
-      kz: `${a.grid}×${a.grid} өріс, ${n} ұяшық`, en: `${a.grid}×${a.grid} grid, ${n} ${unit(l, b.len, 0, 0, ['cell', 'cells'])}` }[l]
-      + (a.grid !== b.grid ? { ru: `, затем поле ${b.grid}×${b.grid}`, kz: `, кейін ${b.grid}×${b.grid} өріс`, en: `, then a ${b.grid}×${b.grid} grid` }[l] : '');
+    return { ru: `Поле ${a.grid}×${a.grid}, ${n} ${unit(l, b.len, ['клетка', 'клетки', 'клеток'])}`, en: `${a.grid}×${a.grid} grid, ${n} ${unit(l, b.len, 0, 0, ['cell', 'cells'])}` }[l]
+      + (a.grid !== b.grid ? { ru: `, затем поле ${b.grid}×${b.grid}`, en: `, then a ${b.grid}×${b.grid} grid` }[l] : '');
   },
   digits: (a, b, l) => {
     const n = span(a.len, b.len);
-    const base = { ru: `${n} ${unit(l, b.len, ['цифра', 'цифры', 'цифр'])}`, kz: `${n} цифр`, en: `${n} digits` }[l];
-    if (a.rev) return base + { ru: ', часть — в обратном порядке', kz: ', кейбірі — кері ретпен', en: ', some in reverse order' }[l];
-    if (b.rev) return base + { ru: ', в конце — и в обратном порядке', kz: ', соңында — кері ретпен де', en: ', reverse order at the end' }[l];
-    return base + { ru: ', в прямом порядке', kz: ', тура ретпен', en: ', forward order' }[l];
+    const base = { ru: `${n} ${unit(l, b.len, ['цифра', 'цифры', 'цифр'])}`, en: `${n} digits` }[l];
+    if (a.rev) return base + { ru: ', часть — в обратном порядке', en: ', some in reverse order' }[l];
+    if (b.rev) return base + { ru: ', в конце — и в обратном порядке', en: ', reverse order at the end' }[l];
+    return base + { ru: ', в прямом порядке', en: ', forward order' }[l];
   },
   pairs: (a, b, l) => {
     const n = span(a.np, b.np);
-    const base = { ru: `${n} ${unit(l, b.np, ['пара', 'пары', 'пар'])} карточек`, kz: `${n} жұп карта`, en: `${n} pairs of cards` }[l];
-    if (!b.prev) return base + { ru: ', без предварительного показа', kz: ', алдын ала көрсетусіз', en: ', no preview' }[l];
-    return base + { ru: `, показ перед игрой ${span(sec(a.prev, l), sec(b.prev, l))} с`, kz: `, ойын алдында ${span(sec(a.prev, l), sec(b.prev, l))} с көрсетіледі`, en: `, ${span(sec(a.prev, l), sec(b.prev, l))} s preview` }[l];
+    const base = { ru: `${n} ${unit(l, b.np, ['пара', 'пары', 'пар'])} карточек`, en: `${n} pairs of cards` }[l];
+    if (!b.prev) return base + { ru: ', без предварительного показа', en: ', no preview' }[l];
+    return base + { ru: `, показ перед игрой ${span(sec(a.prev, l), sec(b.prev, l))} с`, en: `, ${span(sec(a.prev, l), sec(b.prev, l))} s preview` }[l];
   },
   changed: (a, b, l) => {
     const n = span(a.n, b.n), s = span(sec(a.show, l), sec(b.show, l));
-    return { ru: `${n} ${unit(l, b.n, ['фигура', 'фигуры', 'фигур'])}, на запоминание ${s} с`, kz: `${n} фигура, есте сақтауға ${s} с`, en: `${n} shapes, ${s} s to memorize` }[l];
+    return { ru: `${n} ${unit(l, b.n, ['фигура', 'фигуры', 'фигур'])}, на запоминание ${s} с`, en: `${n} shapes, ${s} s to memorize` }[l];
   },
   nback: (a, b, l) => {
     const s = span(sec(a.step, l), sec(b.step, l));
-    return { ru: `${a.N} ${unit(l, a.N, ['шаг', 'шага', 'шагов'])} назад, темп ${s} с`,
-      kz: `${a.N} қадам бұрын, қарқын ${s} с`, en: `${a.N}-back, a step every ${s} s` }[l];
+    return { ru: `${a.N} ${unit(l, a.N, ['шаг', 'шага', 'шагов'])} назад, темп ${s} с`, en: `${a.N}-back, a step every ${s} s` }[l];
   },
   loci: (a, b, l) => {
     const n = span(a.n, b.n);
-    let s = { ru: `${n} ${unit(l, b.n, ['предмет', 'предмета', 'предметов'])}`, kz: `${n} зат`, en: `${n} items` }[l];
-    if (a.tips) s += { ru: ', с подсказками к образам', kz: ', бейнелерге кеңестермен', en: ', with imagery tips' }[l];
+    let s = { ru: `${n} ${unit(l, b.n, ['предмет', 'предмета', 'предметов'])}`, en: `${n} items` }[l];
+    if (a.tips) s += { ru: ', с подсказками к образам', en: ', with imagery tips' }[l];
     const ex = b.extra;
-    if (ex) s += { ru: `, +${ex} ${ruForm(ex, ['лишний', 'лишних', 'лишних'])} при проверке`, kz: `, тексергенде +${ex} артық`, en: `, +${ex} decoys at recall` }[l];
+    if (ex) s += { ru: `, +${ex} ${ruForm(ex, ['лишний', 'лишних', 'лишних'])} при проверке`, en: `, +${ex} decoys at recall` }[l];
     return s;
   },
   chain: (a, b, l) => {
     const n = span(a.steps, b.steps);
-    const ops = a.muldiv ? { ru: '+, −, × и ÷', kz: '+, −, × және ÷', en: '+, −, × and ÷' }[l] : { ru: 'только + и −', kz: 'тек + және −', en: '+ and − only' }[l];
-    return { ru: `${n} ${unit(l, b.steps, ['действие', 'действия', 'действий'])}, шаги до ${a.am}, ${ops}`,
-      kz: `${n} амал, қадамдар ${a.am}-ға дейін, ${ops}`, en: `${n} steps, numbers up to ${a.am}, ${ops}` }[l];
+    const ops = a.muldiv ? { ru: '+, −, × и ÷', en: '+, −, × and ÷' }[l] : { ru: 'только + и −', en: '+ and − only' }[l];
+    return { ru: `${n} ${unit(l, b.steps, ['действие', 'действия', 'действий'])}, шаги до ${a.am}, ${ops}`, en: `${n} steps, numbers up to ${a.am}, ${ops}` }[l];
   },
   speed: (a, b, l) => SPEED_TIERS[l][a.tier - 1] + (a.tier !== b.tier ? ` → ${SPEED_TIERS[l][b.tier - 1]}` : ''),
   make: (a, b, l) => {
     const cnt = span(a.cnt, b.cnt), ops = OPS[a.ops] + (a.ops !== b.ops ? ` → ${OPS[b.ops]}` : '');
-    return { ru: `${cnt} ${unit(l, b.cnt, ['число', 'числа', 'чисел'])} до ${a.top}, действия ${ops}`,
-      kz: `${a.top}-ға дейінгі ${cnt} сан, амалдар ${ops}`, en: `${cnt} numbers up to ${a.top}, operations ${ops}` }[l];
+    return { ru: `${cnt} ${unit(l, b.cnt, ['число', 'числа', 'чисел'])} до ${a.top}, действия ${ops}`, en: `${cnt} numbers up to ${a.top}, operations ${ops}` }[l];
   },
   pct: (a, b, l) => {
     const names = PCT_TYPES[l].slice(0, b.types);
     const fresh = names.slice(a.prevTypes ?? 0);
-    if (a.prevTypes == null) return { ru: 'Задачи: ', kz: 'Тапсырмалар: ', en: 'Tasks: ' }[l] + names.join(', ');
-    if (!fresh.length) return { ru: 'Все виды задач, крупнее числа', kz: 'Барлық тапсырма түрлері, сандар үлкенірек', en: 'All task types, bigger numbers' }[l];
-    return { ru: 'Добавляется: ', kz: 'Қосылады: ', en: 'New: ' }[l] + fresh.join(', ');
+    if (a.prevTypes == null) return { ru: 'Задачи: ', en: 'Tasks: ' }[l] + names.join(', ');
+    if (!fresh.length) return { ru: 'Все виды задач, крупнее числа', en: 'All task types, bigger numbers' }[l];
+    return { ru: 'Добавляется: ', en: 'New: ' }[l] + fresh.join(', ');
   },
   cmp: (a, b, l) => {
     const x = Math.min(a.tier, 5), y = Math.min(b.tier, 5);
-    return { ru: 'Сравниваем ', kz: 'Салыстырамыз: ', en: 'Compare ' }[l] + CMP_TIERS[l][x - 1] + (x !== y ? ` → ${CMP_TIERS[l][y - 1]}` : '');
+    return { ru: 'Сравниваем ', en: 'Compare ' }[l] + CMP_TIERS[l][x - 1] + (x !== y ? ` → ${CMP_TIERS[l][y - 1]}` : '');
   },
   schulte: (a, b, l) => {
-    let s = { ru: `Таблица ${a.grid}×${a.grid}`, kz: `${a.grid}×${a.grid} кесте`, en: `${a.grid}×${a.grid} table` }[l];
+    let s = { ru: `Таблица ${a.grid}×${a.grid}`, en: `${a.grid}×${a.grid} table` }[l];
     if (a.grid !== b.grid) s += ` → ${b.grid}×${b.grid}`;
     const par = span(a.par, b.par);
-    s += { ru: `, норматив ${par} с`, kz: `, норматив ${par} с`, en: `, target ${par} s` }[l];
-    if (a.mix) s += { ru: ', числа перемешиваются', kz: ', сандар араласады', en: ', numbers reshuffle' }[l];
+    s += { ru: `, норматив ${par} с`, en: `, target ${par} s` }[l];
+    if (a.mix) s += { ru: ', числа перемешиваются', en: ', numbers reshuffle' }[l];
     return s;
   },
   stroop: (a, b, l) => {
-    let s = { ru: `${span(a.colors, b.colors)} ${unit(l, b.colors, ['цвет', 'цвета', 'цветов'])}`, kz: `${span(a.colors, b.colors)} түс`, en: `${span(a.colors, b.colors)} colours` }[l];
-    s += a.shuffle ? { ru: ', кнопки вперемешку', kz: ', түймелер аралас', en: ', shuffled buttons' }[l] : { ru: ', кнопки на месте', kz: ', түймелер орнында', en: ', fixed buttons' }[l];
-    if (a.flip) s += { ru: ', бывает «по слову»', kz: ', кейде «сөз бойынша»', en: ', sometimes “by word”' }[l];
+    let s = { ru: `${span(a.colors, b.colors)} ${unit(l, b.colors, ['цвет', 'цвета', 'цветов'])}`, en: `${span(a.colors, b.colors)} colours` }[l];
+    s += a.shuffle ? { ru: ', кнопки вперемешку', en: ', shuffled buttons' }[l] : { ru: ', кнопки на месте', en: ', fixed buttons' }[l];
+    if (a.flip) s += { ru: ', бывает «по слову»', en: ', sometimes “by word”' }[l];
     const c = span(a.cong, b.cong);
-    s += { ru: `, совпадений ${c}%`, kz: `, сәйкестік ${c}%`, en: `, ${c}% congruent` }[l];
+    s += { ru: `, совпадений ${c}%`, en: `, ${c}% congruent` }[l];
     return s;
   },
   gonogo: (a, b, l) => {
     const d = span(a.dur, b.dur);
-    return { ru: `${a.dis} ${unit(l, a.dis, ['вид', 'вида', 'видов'])} помех, фигура видна ${d} мс`, kz: `${a.dis} түрлі кедергі, фигура ${d} мс көрінеді`, en: `${a.dis} kinds of distractors, shape shown for ${d} ms` }[l];
+    return { ru: `${a.dis} ${unit(l, a.dis, ['вид', 'вида', 'видов'])} помех, фигура видна ${d} мс`, en: `${a.dis} kinds of distractors, shape shown for ${d} ms` }[l];
   },
   sw: (a, b, l) => {
     const p = span(Math.round(a.pS * 100), Math.round(b.pS * 100)), d = span(sec(a.dl, l), sec(b.dl, l));
-    return { ru: `Смена правила ${p}%, на ответ ${d} с`, kz: `Ереже ауысуы ${p}%, жауапқа ${d} с`, en: `Rule switches ${p}%, ${d} s to answer` }[l];
+    return { ru: `Смена правила ${p}%, на ответ ${d} с`, en: `Rule switches ${p}%, ${d} s to answer` }[l];
   },
   ufov: (a, b, l) => {
-    let s = { ru: `Показ ${span(a.ms, b.ms)} мс`, kz: `Көрсету ${span(a.ms, b.ms)} мс`, en: `Shown for ${span(a.ms, b.ms)} ms` }[l];
-    s += a.ring === 2 ? { ru: ', 16 мест на краю', kz: ', шетте 16 орын', en: ', 16 edge positions' }[l] : { ru: ', 8 мест на краю', kz: ', шетте 8 орын', en: ', 8 edge positions' }[l];
-    const DIS = [{ ru: 'без помех', kz: 'кедергісіз', en: 'no distractors' }, { ru: 'с помехами', kz: 'кедергілермен', en: 'with distractors' }, { ru: 'много помех', kz: 'кедергі көп', en: 'many distractors' }];
+    let s = { ru: `Показ ${span(a.ms, b.ms)} мс`, en: `Shown for ${span(a.ms, b.ms)} ms` }[l];
+    s += a.ring === 2 ? { ru: ', 16 мест на краю', en: ', 16 edge positions' }[l] : { ru: ', 8 мест на краю', en: ', 8 edge positions' }[l];
+    const DIS = [{ ru: 'без помех', en: 'no distractors' }, { ru: 'с помехами', en: 'with distractors' }, { ru: 'много помех', en: 'many distractors' }];
     s += ', ' + DIS[a.dis][l] + (a.dis !== b.dis ? ' → ' + DIS[b.dis][l] : '');
     return s;
   },
   seq: (a, b, l) => {
     const names = SEQ_TYPES[l].slice(0, b.types);
-    if (a.prevTypes == null) return { ru: 'Ряды: ', kz: 'Қатарлар: ', en: 'Patterns: ' }[l] + names.join(', ');
+    if (a.prevTypes == null) return { ru: 'Ряды: ', en: 'Patterns: ' }[l] + names.join(', ');
     const fresh = names.slice(a.prevTypes);
-    if (!fresh.length) return { ru: 'Все виды рядов вперемешку', kz: 'Барлық қатар түрлері аралас', en: 'All pattern types mixed' }[l];
-    return { ru: 'Добавляются ряды: ', kz: 'Жаңа қатарлар: ', en: 'New patterns: ' }[l] + fresh.join(', ');
+    if (!fresh.length) return { ru: 'Все виды рядов вперемешку', en: 'All pattern types mixed' }[l];
+    return { ru: 'Добавляются ряды: ', en: 'New patterns: ' }[l] + fresh.join(', ');
   },
   sudoku: (a, b, l) => {
     const h = span(a.holes, b.holes);
-    return { ru: `Поле ${a.n}×${a.n}, ${h} ${unit(l, b.holes, ['пустая клетка', 'пустые клетки', 'пустых клеток'])}`,
-      kz: `${a.n}×${a.n} өріс, ${h} бос ұяшық`, en: `${a.n}×${a.n} grid, ${h} empty cells` }[l]
-      + (a.n !== b.n ? { ru: `, затем ${b.n}×${b.n}`, kz: `, кейін ${b.n}×${b.n}`, en: `, then ${b.n}×${b.n}` }[l] : '');
+    return { ru: `Поле ${a.n}×${a.n}, ${h} ${unit(l, b.holes, ['пустая клетка', 'пустые клетки', 'пустых клеток'])}`, en: `${a.n}×${a.n} grid, ${h} empty cells` }[l]
+      + (a.n !== b.n ? { ru: `, затем ${b.n}×${b.n}`, en: `, then ${b.n}×${b.n}` }[l] : '');
   },
   anag: (a, b, l) => {
     const n = span(a.len, b.len);
-    return { ru: `Слова из ${n} ${unit(l, b.len, ['буквы', 'букв', 'букв'])}`, kz: `${n} әріптен тұратын сөздер`, en: `${n}-letter words` }[l];
+    return { ru: `Слова из ${n} ${unit(l, b.len, ['буквы', 'букв', 'букв'])}`, en: `${n}-letter words` }[l];
   },
 };
 
@@ -219,7 +210,7 @@ export function makeTexts(g) {
     // identical neighbouring descriptions are marked as consolidation (honestly: the parameters do not change)
     const raw = out[l].slice();
     out[l] = raw.map((s, i) => (i && s === raw[i - 1]
-      ? { ru: `Как ступень ${i} — закрепление: быстрее и точнее`, kz: `${i}-сатыдағыдай — бекіту: жылдамырақ әрі дәлірек`, en: `As tier ${i} — consolidate: faster, more accurate` }[l]
+      ? { ru: `Как ступень ${i} — закрепление: быстрее и точнее`, en: `As tier ${i} — consolidate: faster, more accurate` }[l]
       : s));
   }
   return out;

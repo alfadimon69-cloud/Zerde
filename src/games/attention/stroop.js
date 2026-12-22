@@ -5,7 +5,7 @@ import { h, esc, rnd, ri, pick, shuffle, clamp, fmt, money, clock, t, L, curLang
 export default { id: 'stroop', team: 'attention',
  tiers: [1, 4, 6, 8, 12, 14, 17], // passport: first level of each of the 7 tiers
 cat:'att',max:20,time:45,up:3,gap:220,
- C:[['#e0303a',{ru:'красный',kz:'қызыл',en:'red'}],['#2f6bff',{ru:'синий',kz:'көк',en:'blue'}],['#1f9d4c',{ru:'зелёный',kz:'жасыл',en:'green'}],['#e5a800',{ru:'жёлтый',kz:'сары',en:'yellow'}],['#8a4dff',{ru:'фиолетовый',kz:'күлгін',en:'purple'}],['#ff7a1a',{ru:'оранжевый',kz:'қызғылт сары',en:'orange'}]],
+ C:[['#e0303a',{ru:'красный',en:'red'}],['#2f6bff',{ru:'синий',en:'blue'}],['#1f9d4c',{ru:'зелёный',en:'green'}],['#e5a800',{ru:'жёлтый',en:'yellow'}],['#8a4dff',{ru:'фиолетовый',en:'purple'}],['#ff7a1a',{ru:'оранжевый',en:'orange'}]],
  play(c,lv){const set=this.C.slice(0,lv<8?4:lv<14?5:6),word=pick(set),cong=rnd()<Math.max(.1,.45-lv*.03),ink=cong?word:pick(set.filter(x=>x!==word));
   const flip=lv>=12&&rnd()<.35,ans=flip?word:ink,order=lv>=6?shuffle(set):set;
   const w=h('div','sword',esc(L(word[1])));w.style.color=ink[0];

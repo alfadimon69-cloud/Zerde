@@ -34,6 +34,28 @@ for (const f of srcFiles) {
   });
 }
 
+// 2b. Secrets and dangerous code anywhere in the repository (keys must live in environment variables, never in code)
+const SECRET = [/AKIA[0-9A-Z]{16}/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/, /\bghp_[A-Za-z0-9]{36}\b/, /\bsk-[A-Za-z0-9]{24,}\b/, /\bxox[baprs]-[A-Za-z0-9-]{10,}/, /AIza[0-9A-Za-z_-]{35}/,
+  /(api|secret|private)[_-]?key\s*[:=]\s*['"][A-Za-z0-9_\-]{16,}['"]/i, /password\s*[:=]\s*['"][^'"]{6,}['"]/i];
+const repoFiles = [...walk(path.join(ROOT, 'src')), ...walk(path.join(ROOT, 'tools')), ...walk(path.join(ROOT, 'public')), ...walk(path.join(ROOT, 'content')), ...walk(path.join(ROOT, 'docs'))]
+  .filter(f => /\.(js|mjs|json|html|md|css|webmanifest)$/.test(f) && !f.includes('/content/strings.js'));
+for (const f of repoFiles) {
+  const s = fs.readFileSync(f, 'utf8');
+  for (const re of SECRET) if (re.test(s)) problems.push(`${rel(f)}: похоже на секрет (${re}) — ключи только в переменных окружения`);
+}
+for (const f of srcFiles) {
+  const s = fs.readFileSync(f, 'utf8'), r = rel(f);
+  if (/\bdocument\.write\(|\bouterHTML\s*=|insertAdjacentHTML\(|\bsetTimeout\(\s*['"`]|\bsetInterval\(\s*['"`]|new\s+Worker\(\s*[^'"`]/.test(s)) problems.push(`${r}: опасный приём (document.write / outerHTML / insertAdjacentHTML / строка в таймере)`);
+  if (/\.innerHTML\s*\+=/.test(s)) problems.push(`${r}: innerHTML += — собирайте строку целиком и экранируйте данные esc()`);
+  if (/href\s*=\s*["'`]?\s*javascript:/i.test(s)) problems.push(`${r}: ссылка javascript:`);
+  if (/target="_blank"(?![^>]*rel="[^"]*noopener)/.test(s)) problems.push(`${r}: target="_blank" без rel="noopener noreferrer"`);
+}
+// Texts are plain text: no markup and no script links in content/*.json
+for (const f of walk(path.join(ROOT, 'content')).filter(f => f.endsWith('.json'))) {
+  const walkJson = (x, p) => { if (typeof x === 'string') { if (/[<>]|javascript:/i.test(x)) problems.push(`${rel(f)}: ${p} — разметка или javascript: в тексте`); } else if (x && typeof x === 'object') for (const k of Object.keys(x)) walkJson(x[k], `${p}.${k}`); };
+  walkJson(JSON.parse(fs.readFileSync(f, 'utf8')), '');
+}
+
 // 3. Contrast (WCAG 2.1): normal text ≥ 4.5, large/bold text and UI components ≥ 3
 const css = fs.readFileSync(path.join(ROOT, 'src/shared/tokens.css'), 'utf8');
 // [light, dark]: values from :root, dark ones from the prefers-color-scheme:dark block (if overridden)

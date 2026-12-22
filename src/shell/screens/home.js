@@ -62,6 +62,6 @@ export function renderHome() {
   renderCourseCard($('#course'));
   $('#duelBox').innerHTML = `<div class="dhead"><h2>${esc(t('duelTitle'))}</h2><p>${esc(t('duelSub'))}</p></div>
    <div class="dform"><label><span>${esc(t('duelGame'))}</span><select id="duelSel">${Object.values(DUEL).filter(id => VISIBLE.has(id)).map(id => `<option value="${id}">${esc(gameName(id))}</option>`).join('')}</select></label><button class="big" id="duelNew">${esc(t('duelCreate'))}</button></div>
-   <div class="dform"><label><span>${esc(t('duelCode'))}</span><input id="duelIn" placeholder="QS6-4821" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" inputmode="text"></label><button class="big alt" id="duelGo">${esc(t('duelAccept'))}</button></div><p class="derr" id="duelErr" aria-live="polite"></p>`;
+   <div class="dform"><label><span>${esc(t('duelCode'))}</span><input id="duelIn" placeholder="QS6-4821" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="300" inputmode="text" aria-describedby="duelHint duelErr"></label><button class="big alt" id="duelGo">${esc(t('duelAccept'))}</button></div><p class="dhint" id="duelHint" aria-live="polite"></p><p class="derr" id="duelErr" aria-live="polite"></p>`;
   $('#extra').innerHTML = extraGames().map(id => gameCard(S, id)).join('');
 }

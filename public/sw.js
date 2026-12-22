@@ -20,8 +20,12 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // Страница: сначала сеть (чтобы получить обновление), без сети — из кэша
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return r; })
-      .catch(() => caches.match('./index.html').then(r => r || caches.match('./'))));
+    // only a good response of the app's own page may replace the cached copy (an error page must not)
+    const isApp = url.origin === self.location.origin && /\/(index\.html)?$/.test(url.pathname);
+    e.respondWith(fetch(req).then(r => {
+      if (isApp && r.ok && r.type === 'basic') { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }
+      return r;
+    }).catch(() => caches.match('./index.html').then(r => r || caches.match('./'))));
     return;
   }
   // Шрифты Google: из кэша, в фоне обновляем
@@ -34,6 +38,6 @@ self.addEventListener('fetch', e => {
   }
   // Свои файлы: из кэша, иначе из сети
   if (url.origin === self.location.origin) {
-    e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+    e.respondWith(caches.match(req, { ignoreSearch: false }).then(hit => hit || fetch(req)));
   }
 });

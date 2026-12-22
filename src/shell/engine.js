@@ -65,16 +65,24 @@ function next() {
   const tok = ++run.tok; keyFn = null; run.rs = performance.now();
   el.stage.innerHTML = ''; el.stage.className = 'stage'; msg(''); hud();
   const c = ctx(tok);
-  if (run.daily) withRng(seeded(daySeed(dayKey())), () => run.g.play(c, run.lv));
-  else run.g.play(c, run.lv);
+  guard(() => { if (run.daily) withRng(seeded(daySeed(dayKey())), () => run.g.play(c, run.lv)); else run.g.play(c, run.lv); });
+}
+
+// Run game code; an exception ends the game through hooks.error instead of leaving a frozen screen
+function guard(f) {
+  try { f(); } catch (err) {
+    const id = run ? run.id : null;
+    if (typeof console !== 'undefined') console.error('[zerde] game error', id, err);
+    if (hooks.error) hooks.error(id, err); else stopRun();
+  }
 }
 
 function ctx(tok) {
   const r = run, live = () => run === r && !r.ended && r.tok === tok;
   return {
     live, daily: r.daily, lesson: r.lesson, msg, stage: el.stage,
-    after: (ms, f) => { const x = setTimeout(() => { r.rt.delete(x); if (live()) f(); }, ms); r.rt.add(x); return x; },
-    every: (ms, f) => { const x = setInterval(() => { if (live()) f(); else clearInterval(x); }, ms); r.rt.add(x); return x; },
+    after: (ms, f) => { const x = setTimeout(() => { r.rt.delete(x); if (live()) guard(f); }, ms); r.rt.add(x); return x; },
+    every: (ms, f) => { const x = setInterval(() => { if (live()) guard(f); else clearInterval(x); }, ms); r.rt.add(x); return x; },
     key: f => { keyFn = f; },
     done: (ok, o = {}) => { if (!live()) return; r.tok++; result(ok, o); },
   };

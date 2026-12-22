@@ -3,7 +3,6 @@
 import { h, esc, rnd, ri, pick, shuffle, clamp, fmt, money, clock, t, L, curLang, K, tone, SH, COL, shape, keypad, kbd, choices, opts4 } from '../../shared/kit.js';
 
 const WL={ru:'снег луна окно поле море рыба река сова утро хлеб мост звук волк игра книга птица город школа слово зебра лампа ручка берег сахар пламя облако машина солнце дорога звезда остров письмо улыбка музыка яблоко память природа картина учитель телефон пингвин капуста черника задание решение страница мышление внимание праздник черепаха карандаш',
-kz:'бала өзен ауыл есік мұра ойын кітап орман жылқы сабақ ғалам теңіз балық құлын қалам оқушы көлік сурет мектеп достар жұлдыз қасқыр бүркіт терезе дәптер әуежай жаңбыр шекара кәмпит мұғалім ойыншық домбыра балапан сағыныш қарлығаш тәуелсіз бәйтерек кітапхана дастархан қызғалдақ',
 en:'frog milk desk fish jump king duck book cake hand bulb film gift hawk zinc apple house chair piano robot candy plant music light tiger water brain train rabbit pencil window rocket bridge market guitar monkey puzzle jungle butter spider picture balloon dolphin library rainbow pyramid blanket chicken compass diamond problem elephant mountain umbrella computer notebook question sandwich painting'};
 const WORDS={};for(const k in WL){const by={},all=new Set(WL[k].split(' '));all.forEach(w=>(by[w.length]=by[w.length]||[]).push(w));WORDS[k]={by,all}}
 

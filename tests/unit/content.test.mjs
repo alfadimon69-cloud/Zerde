@@ -1,11 +1,11 @@
-// Тексты: одинаковые ключи и подстановки на ru/kz/en, все ключи из кода существуют (команды CT, LG, QA)
+// Тексты: одинаковые ключи и подстановки на ru/en, все ключи из кода существуют (команды CT, LG, QA)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
-const L = ['ru', 'kz', 'en'];
+const L = ['ru', 'en'];
 const C = Object.fromEntries(L.map(l => [l, JSON.parse(fs.readFileSync(path.join(ROOT, 'content', l + '.json'), 'utf8'))]));
 
 const shape = (o, p = '') => {
@@ -16,9 +16,9 @@ const shape = (o, p = '') => {
 const get = (o, p) => p.split(/\.|\[(\d+)\]/).filter(Boolean).reduce((x, k) => x?.[k], o);
 const vars = s => [...String(s).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join();
 
-test('одинаковая структура текстов на трёх языках', () => {
+test('одинаковая структура текстов на двух языках', () => {
   const ru = shape(C.ru);
-  for (const l of ['kz', 'en']) assert.deepEqual(shape(C[l]), ru, `структура ${l} отличается от ru`);
+  for (const l of ['en']) assert.deepEqual(shape(C[l]), ru, `структура ${l} отличается от ru`);
 });
 
 test('нет пустых строк и подстановки совпадают', () => {
@@ -56,14 +56,9 @@ test('все ключи t(...) из кода есть в текстах', () => 
   for (const k of ['dScore', 'dAcc', 'dLevel', 'best', 'great', 'good', 'grow']) assert.ok(k in C.ru.ui, k); // ключи, которые код строит динамически
 });
 
-test('кириллица казахского: нет латинских двойников в казахских текстах интерфейса', () => {
-  // типичная ошибка машинного перевода — латинская «a/o/e/c/p/x» внутри казахского слова
-  const bad = [];
-  for (const p of shape(C.kz)) {
-    const s = get(C.kz, p); if (typeof s !== 'string') continue;
-    for (const w of s.split(/[^\p{L}]+/u)) if (/[а-яәіңғүұқөһ]/i.test(w) && /[a-z]/i.test(w)) bad.push(`${p}: ${w}`);
-  }
-  assert.deepEqual(bad, []);
+test('казахская версия убрана целиком: нет файла и нет казахских букв в текстах', () => {
+  assert.ok(!fs.existsSync(path.join(ROOT, 'content', 'kz.json')));
+  for (const l of L) for (const p of shape(C[l])) { const s = get(C[l], p); if (typeof s === 'string') assert.ok(!/[ӘәІіҢңҒғҮүҰұҚқӨөҺһ]/.test(s), `${l}.${p}: ${s}`); }
 });
 
 test('лимиты длины CT-3 и CT-4', () => {

@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>Зерде — тренажёр ума</title>
-<meta name="claude:search" content="Зерде — тренажёр ума на русском, казахском и английском: короткие игры на память, счёт в уме, логику, внимание и скорость. Человек проходит тренировку дня из трёх игр, выбирает одну из семи ступеней сложности и видит свой рост. Яркие карточки игр по цветам навыков, коралловая главная кнопка. Похоже на Lumosity, Elevate и Викиум.">
+<meta name="claude:search" content="Зерде — тренажёр ума на русском и английском: короткие игры на память, счёт в уме, логику, внимание и скорость. Человек проходит тренировку дня из трёх игр, выбирает одну из семи ступеней сложности и видит свой рост. Яркие карточки игр по цветам навыков, коралловая главная кнопка. Похоже на Lumosity, Elevate и Викиум.">
 <meta name="description" content="Короткие игры на память, счёт в уме, логику и внимание. RU · KZ · EN.">
 <meta name="zerde-build" content="__BUILD__">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet" data-fonts>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet" referrerpolicy="no-referrer" data-fonts>
 <link rel="stylesheet" href="src/shared/tokens.css">
 <link rel="stylesheet" href="src/shared/components.css">
 <link rel="stylesheet" href="src/games/games.css">
@@ -24,7 +25,7 @@
   </div>
   <button class="pill goal" id="goalPill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 3v4M16 3v4M8 14l3 3 5-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="goalN">0/3</span></button>
   <span class="pill xp" id="xpPill"><span data-t="xpShort">XP</span> <span id="xpN">0</span></span>
-  <button class="tbtn" id="langBtn" aria-label="Язык / Тіл / Language">RU</button>
+  <button class="tbtn" id="langBtn" aria-label="Язык / Language">RU</button>
   <button class="tbtn" id="setBtn" aria-label="Настройки" data-t-label="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
 </header>
 <nav class="tabs" aria-label="Разделы">

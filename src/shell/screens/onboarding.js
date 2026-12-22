@@ -8,7 +8,7 @@ import { seg } from '../ui.js';
 import { track } from '../analytics.js';
 
 let step = 1;
-export const LANG_OPTS = [['ru', 'Русский'], ['kz', 'Қазақша'], ['en', 'English']];
+export const LANG_OPTS = [['ru', 'Русский'], ['en', 'English']];
 export const goalOpts = () => [[2, t('goalOpt', { n: 2 })], [3, t('goalOpt', { n: 3 })], [5, t('goalOpt5', { n: 5 })]];
 
 export function renderOnb() {
