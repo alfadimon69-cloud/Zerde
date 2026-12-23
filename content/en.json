@@ -264,6 +264,7 @@
   "remHint": "If the file didn’t download (for example, the app is open inside another site), add the reminder with the link.",
   "copyData": "Copy my data",
   "copiedData": "Data copied — save it in a note or an email to yourself.",
+  "exportAlt": "A file can’t be saved here — tap “Copy my data” and keep the text in a note.",
   "duelFound": "Code {c} found: “{g}”, level {lv}",
   "quitSure": "Tap ✕ again to leave — this game won’t count",
   "saveFail": "Couldn’t save progress: browser storage is full or blocked. Download a copy in settings.",

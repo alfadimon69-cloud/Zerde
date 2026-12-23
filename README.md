@@ -8,9 +8,10 @@
 Нужен только Node.js 20+ (никаких `npm install` — у проекта нет зависимостей).
 
 ```bash
-npm test          # сборка + статические проверки + 98 юнит-тестов (~6 с)
+npm test          # сборка + статические проверки + 104 юнит-теста (~6 с)
 npm run build     # dist/zerde.html, dist/site/ (PWA), dist/sandbox.html, dist/components.html
 npm run dev       # http://localhost:5173 — исходники как ES-модули, без сборки
+npm run apk       # dist/zerde-<версия>.apk — тестовое приложение для Android (нужен JDK), см. docs/mobile.md
 ```
 
 Открыть приложение без сервера: двойной щелчок по `dist/zerde.html`.
@@ -20,7 +21,7 @@ npm run dev       # http://localhost:5173 — исходники как ES-мо�
 Сквозные тесты в браузере (нужны Python 3, `pip install playwright` и Chrome):
 
 ```bash
-npm run e2e                      # 26 сценариев: эквивалентность с версией 2, миграция, 19 игр × 2 языка, безопасность, PWA офлайн…
+npm run e2e                      # 27 сценариев: эквивалентность с версией 2, миграция, 19 игр × 2 языка, безопасность, PWA офлайн…
 python3 tests/e2e/run.py placement a11y   # отдельные сценарии
 python3 tests/e2e/timing.py      # замер реального времени показа в «Центре и крае» (AT-3)
 ```

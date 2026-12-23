@@ -19,6 +19,8 @@ export function toast(text, kind = '') {
 // Inside the Claude artifact viewer pages cannot download directly: the host's "downloads" capability saves the file
 // after the viewer confirms. Elsewhere (file://, hosted site) a plain download link is used.
 let hostDownloads = null;
+// Set by builds that wrap the page into a native shell (dist/android: "android")
+const SHELL = (typeof document !== 'undefined' && document.querySelector('meta[name="zerde-shell"]')?.content) || '';
 export function initHostDownloads() {
   try {
     if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(ns => { hostDownloads = ns; }, () => {});
@@ -34,6 +36,7 @@ export async function download(name, text, type = 'text/plain') {
       return 'unavailable'; // the host cannot save here; callers show their fallback
     }
   }
+  if (SHELL === 'android') return 'unavailable'; // a WebView without a download handler silently drops the file
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = h('a'); a.href = url; a.download = name; document.body.append(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);

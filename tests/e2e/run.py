@@ -558,6 +558,34 @@ def test_save_failure(x):
     assert pg.is_visible('#res') and 'Не удалось сохранить' in pg.inner_text('#toasts')
     return 'предупреждение показано'
 
+def test_android_page(x):
+    """Страница для APK (file:// внутри WebView): CSP без нарушений, внедрённый код не работает, прогресс переживает перезапуск, вместо файла — «Скопировать»."""
+    url = (DIST / 'android/index.html').as_uri()
+    pg = x.page(url, init="addEventListener('securitypolicyviolation', e => (window.__viol = window.__viol || []).push(e.violatedDirective + ' ' + e.blockedURI))")
+    assert pg.evaluate("document.querySelector('meta[name=zerde-shell]').content") == 'android'
+    csp = pg.evaluate("document.querySelector('meta[http-equiv=Content-Security-Policy]').content")
+    assert "default-src 'none'" in csp and "connect-src 'none'" in csp and "'self'" not in csp, csp
+    assert pg.is_visible('#onb')
+    pg.click('#onbNext'); pg.click('#onbNext'); pg.click('#onbGo'); pg.wait_for_timeout(200)
+    assert pg.is_visible('#play'), 'первая игра не началась'
+    pg.evaluate("__z.run.n = 3; __z.run.score = 30; __z.finish()"); pg.wait_for_timeout(150)
+    for js in ("__z.show('stats')", "__z.show('sci')", "__z.openPre('pct')", "__z.start('stroop', {lv: 3})", "__z.finish()", "__z.show('home')"):
+        pg.evaluate(js); pg.wait_for_timeout(80)
+    assert pg.evaluate("(window.__viol || []).length") == 0, pg.evaluate("window.__viol")
+    pg.reload(); pg.wait_for_timeout(300)
+    st = pg.evaluate("({onb: __z.S.onb.done, plays: __z.state.totalPlays(__z.S), mem: localStorage.length > 0})")
+    assert st['onb'] and st['plays'] >= 2 and not pg.is_visible('#onb'), f'прогресс не пережил перезапуск: {st}'
+    pg.evaluate("__z.show('set')"); pg.wait_for_timeout(80)
+    pg.click('#exportBtn'); pg.wait_for_timeout(150)
+    assert 'Скопировать мои данные' in pg.inner_text('#resetMsg'), 'нет подсказки про копирование'
+    pg.evaluate("""const s = document.createElement('script'); s.textContent = 'window.__xss=1'; document.body.append(s);
+        document.body.insertAdjacentHTML('beforeend', '<img src=x onerror="window.__xss=2">')""")
+    pg.wait_for_timeout(150)
+    assert pg.evaluate("window.__xss") is None, 'внедрённый код выполнился'
+    # Chrome reports the blocked probe in the console; that is the expected outcome, not an app error
+    x.errors[:] = [e for e in x.errors if 'Content Security Policy' not in e]
+    return f"0 нарушений CSP, {st['plays']} игры сохранились после перезапуска"
+
 TESTS = [v for k, v in list(globals().items()) if k.startswith('test_')]
 
 def main():

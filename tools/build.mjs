@@ -4,6 +4,7 @@
 // 2) ES modules from src/ → one script (mini-bundler for a syntax subset, see CONTRACT.md §6)
 // 3) dist/zerde.html — one self-contained file (opens with a double click, published as the artifact)
 //    dist/site/     — website for hosting: index.html + manifest + service worker + icons (PWA)
+//    dist/android/  — page for the Android test app (npm run apk)
 // Run: node tools/build.mjs [--content-only]
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -101,12 +102,29 @@ function inlineHtml(htmlFile, js, opts) {
     html = html.replace('</head>', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icons/icon-192.png">\n<meta name="theme-color" content="#ff5b3a">\n</head>');
     html = html.replace('</body>', `<script>${swReg}</script>\n</body>`);
     html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<script>${guard}</script>`);
-    const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${crypto.createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
-    opts.csp = cspFor(hashes);
+    opts.csp = cspFor(scriptHashes(html));
     html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${opts.csp}">`);
+  }
+  if (opts.android) {
+    // Android test app (tools/android): the page runs from file:///android_asset inside a WebView. Same script pinning as
+    // the site; nothing is fetched except fonts. The shell marker tells the UI that file downloads do not work there.
+    html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${androidCsp(scriptHashes(html))}">\n<meta name="zerde-shell" content="android">`);
   }
   if (/<script type="module"/.test(html)) throw new Error('В сборке остался модульный скрипт');
   return html;
+}
+
+// SHA-256 of every inline script, in CSP source form
+function scriptHashes(html) {
+  return [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${crypto.createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
+}
+
+// Policy of the Android test app: a file:// page has no "self" worth trusting, so everything but fonts is closed
+export function androidCsp(hashes) {
+  return [
+    "default-src 'none'", `script-src ${hashes.join(' ')}`, "style-src 'unsafe-inline' https://fonts.googleapis.com", 'font-src https://fonts.gstatic.com',
+    'img-src data: blob:', "connect-src 'none'", "base-uri 'none'", "form-action 'none'", "object-src 'none'", "frame-src 'none'",
+  ].join('; ');
 }
 
 // Content-Security-Policy of the hosted site (docs/security.md). Styles allow inline because the UI sets style attributes.
@@ -130,6 +148,9 @@ export function build({ version } = {}) {
   fs.writeFileSync(path.join(dist, 'zerde.html'), inlineHtml(path.join(ROOT, 'index.html'), code, { version }));
   const siteOpts = { version, pwa: true };
   fs.writeFileSync(path.join(dist, 'site/index.html'), inlineHtml(path.join(ROOT, 'index.html'), code, siteOpts));
+  // Page for the Android test app (tools/android/build-apk.mjs packs it into the APK)
+  fs.mkdirSync(path.join(dist, 'android'), { recursive: true });
+  fs.writeFileSync(path.join(dist, 'android/index.html'), inlineHtml(path.join(ROOT, 'index.html'), code, { version, android: true }));
   fs.writeFileSync(path.join(dist, 'sandbox.html'), inlineHtml(path.join(ROOT, 'sandbox.html'), sandbox.code, { version }));
   // Component showcase for DS (docs/components.html → dist/components.html with styles inlined)
   fs.writeFileSync(path.join(dist, 'components.html'), inlineHtml(path.join(ROOT, 'docs/components.html'), '', { version, noScript: true }));

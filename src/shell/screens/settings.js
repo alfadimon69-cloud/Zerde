@@ -65,13 +65,13 @@ export function initSettings() {
       if (!days.length) { $('#remMsg').textContent = t('remNoDays'); return; }
       if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) { $('#remMsg').textContent = t('remTime'); return; }
       const ev = { days, time, title: t('remEvent'), text: t('remEventText'), url: /^https?:/.test(location.protocol) ? location.origin + location.pathname : '' };
-      download('zerde.ics', makeIcs(ev), 'text/calendar;charset=utf-8').then(r => { if (r !== 'declined') $('#remMsg').textContent = t('remDone'); });
+      download('zerde.ics', makeIcs(ev), 'text/calendar;charset=utf-8').then(r => { if (r === 'saved' || r === 'started') $('#remMsg').textContent = t('remDone'); });
       // downloads are blocked in some embedded viewers: always offer the calendar link as well (a plain link opens outside)
       const alt = $('#remAlt'); alt.hidden = false;
       alt.innerHTML = `<span class="sub">${esc(t('remHint'))}</span> <a href="${esc(googleCalendarUrl(ev))}" target="_blank" rel="noopener noreferrer">${esc(t('remGoogle'))}</a>`;
       track('reminder_set', { days: days.length, time });
     } else if (e.target.closest('#exportBtn')) {
-      download(`zerde-${dayKey()}.json`, exportJson(S, { version: app.version }), 'application/json');
+      download(`zerde-${dayKey()}.json`, exportJson(S, { version: app.version }), 'application/json').then(r => { if (r === 'unavailable') $('#resetMsg').textContent = t('exportAlt'); });
       track('data_export', {});
     } else if (e.target.closest('#copyDataBtn')) {
       copyText(exportJson(S, { version: app.version })).then(ok => { $('#resetMsg').textContent = ok ? t('copiedData') : t('copied') + '?'; });

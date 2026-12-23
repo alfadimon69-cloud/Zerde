@@ -1,8 +1,8 @@
 {
   "name": "zerde",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
-  "description": "Зерде — тренажёр памяти, счёта, логики и внимания (RU/KZ/EN)",
+  "description": "Зерде — тренажёр памяти, счёта, логики и внимания (RU/EN)",
   "type": "module",
   "scripts": {
     "dev": "node tools/serve.mjs",
@@ -10,7 +10,8 @@
     "check": "node tools/check.mjs",
     "test": "node tools/build.mjs && node tools/check.mjs && node --test 'tests/unit/*.test.mjs'",
     "e2e": "node tools/build.mjs && python3 tests/e2e/run.py",
-    "tiers": "node tools/tier-texts.mjs"
+    "tiers": "node tools/tier-texts.mjs",
+    "apk": "node tools/build.mjs && node tools/android/build-apk.mjs"
   },
   "engines": { "node": ">=20" }
 }
